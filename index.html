@@ -1301,24 +1301,24 @@ function trackUpdate(t, c, h, l, vwap, now) {
   if (t.sq || FINAL.has(t.res)) return t;
   const ms = marketState(new Date(now));
   if (!ms.open) return t;                                   // after the close only the day range is used (see outcome)
-  if (ms.mins >= CFG.sqMins) { t.sq = true; if (t.trig) t.exitPx = c; return t; }
+  if (ms.mins >= CFG.sqMins) { t.sq = true; if (!t.exitAt) t.exitAt = now; if (t.trig) t.exitPx = c; return t; }
   if (!t.trig) {
-    if (now - t.t > CFG.expiryMin * 60000) { t.res = 'EXP'; return t; }
+    if (now - t.t > CFG.expiryMin * 60000) { t.res = 'EXP'; t.exitAt = now; return t; }
     if (k * (c - t.e) <= 0) return t;
     if (Number.isFinite(vwap) && vwap > 0 && k * (c - vwap) <= 0) return t;   // wait until price is on the right side of VWAP
-    if (t.atr > 0 && k * (c - t.e) > CFG.chaseAtr * t.atr) { t.res = 'MISS'; return t; }
+    if (t.atr > 0 && k * (c - t.e) > CFG.chaseAtr * t.atr) { t.res = 'MISS'; t.exitAt = now; return t; }
     t.trig = true; t.trigAt = now; t.trigPx = c; t.mfe = 0; t.mae = 0;
   }
   const r = t.risk > 0 ? k * (c - t.e) / t.risk : 0;
   t.mfe = Math.max(t.mfe || 0, r); t.mae = Math.min(t.mae || 0, r);
   if (!t.res) {
-    if (k * (c - t.sl) <= 0) { t.res = 'SL'; t.exitPx = t.sl; return t; }
+    if (k * (c - t.sl) <= 0) { t.res = 'SL'; t.exitPx = t.sl; t.exitAt = now; return t; }
     if (k * (c - t.t1) >= 0) { t.res = 'T1'; t.t1At = now; }
-    else if (now - t.trigAt > (t.timeStopMin || CFG.timeStopMin) * 60000) { t.res = 'TIME'; t.exitPx = c; return t; }
+    else if (now - t.trigAt > (t.timeStopMin || CFG.timeStopMin) * 60000) { t.res = 'TIME'; t.exitPx = c; t.exitAt = now; return t; }
   }
   if (t.res === 'T1') {
-    if (k * (c - t.t2) >= 0) { t.res = 'T2'; t.exitPx = t.t2; }
-    else if (k * (c - t.e) <= 0) { t.res = 'T1BE'; t.exitPx = t.e; }
+    if (k * (c - t.t2) >= 0) { t.res = 'T2'; t.exitPx = t.t2; t.exitAt = now; }
+    else if (k * (c - t.e) <= 0) { t.res = 'T1BE'; t.exitPx = t.e; t.exitAt = now; }
   }
   return t;
 }
@@ -1544,6 +1544,8 @@ function chips(el, items, isOn, onTap) {
 const f2 = x => tick(x).toFixed(2);
 const sgn = x => (x >= 0 ? '+' : '') + x.toFixed(2);
 const hhmm = ms => new Date(ms).toLocaleTimeString('en-GB', {timeZone:'Asia/Kolkata', hour:'2-digit', minute:'2-digit', hourCycle:'h23'});
+const entryTimeStr = (t, o) => t.trigAt ? hhmm(t.trigAt) : (o && o.trig ? 'Triggered' : '-');
+const closeTimeStr = (t, over) => t.exitAt ? hhmm(t.exitAt) : (over ? (t.sq ? '15:15' : '15:30') : '-');
 const istTime = d => d.toLocaleTimeString('en-IN', {timeZone:'Asia/Kolkata'}) + ' IST';
 const getCtx = () => { const ms = marketState(); return {open: ms.open, mins: ms.mins, sd: sessionDate()}; };
 const optPct = (p, cap) => Math.round(Math.max(-100, Math.min(cap || 999, p * st.lev)));
@@ -1749,7 +1751,7 @@ function cardHtml(t, ctx) {
     + levelBar2(t)
     + `<div class="fx-note ${noteCls}"><i>${noteCls === 'd' ? '!' : '&#10003;'}</i><span>${esc(a.reason)}</span></div>`
     + (live ? `<div class="fx-sub">Confirmations ${a.supportive} of ${a.max} support | Suggested stop ${f2(a.trail)} (${esc(a.trailNote)})</div>` : '')
-    + `<div class="fx-meta">Strike <b>${strike}</b>${v2 ? ` | Qty <b>${qtyOf(t)}</b> (risk ${inr(st.cap * st.riskPct / 100)})` : ''}${timers}${mfe} | ${esc(statusOf(t, o, over))}${o.amb ? ' (stop and T1 both in range, scored as loss)' : ''}${t.sector ? ' | ' + esc(t.sector) : ''}</div>`
+    + `<div class="fx-meta">Signal <b>${hhmm(t.t)}</b>${o.trig ? ` | Entry <b>${entryTimeStr(t, o)}</b>` : ''}${over ? ` | Close <b>${closeTimeStr(t, over)}</b>` : ''} | Strike <b>${strike}</b>${v2 ? ` | Qty <b>${qtyOf(t)}</b> (risk ${inr(st.cap * st.riskPct / 100)})` : ''}${timers}${mfe} | ${esc(statusOf(t, o, over))}${o.amb ? ' (stop and T1 both in range, scored as loss)' : ''}${t.sector ? ' | ' + esc(t.sector) : ''}</div>`
     + `</button>`;
 }
 
@@ -1935,7 +1937,7 @@ function syncTracker(data, setups, idxSetups, mkt) {
     if (t.date !== sd || t.fin) continue;
     const p = px[t.sym];
     if (p) trackUpdate(t, p.c, p.h, p.l, Number.isFinite(p.vwap) ? p.vwap : (ind[t.sym] || {}).vwap);
-    if (finalWindow) { t.fin = true; t.ts = Date.now(); }
+    if (finalWindow) { t.fin = true; if (!t.exitAt) t.exitAt = Date.now(); t.ts = Date.now(); }
   }
   const today = trades.filter(t => t.date === sd);
   const todayStocks = today.filter(t => t.v === 2 && !(t.isIdx || isIdxSym(t.sym)));
@@ -2025,7 +2027,7 @@ function renderRunning() {
     return `<button type="button" class="fc" data-id="${esc(t.id)}" aria-label="Open ${esc(t.sym)} details">`
       + `<div class="fh"><b>${esc(t.sym)}</b><span class="gd ${esc(t.grade)}">${esc(t.grade)}</span><em class="${t.up ? 'u2' : 'd2'}">${side}</em><span class="act ${a.cls}">${esc(a.label)}</span>`
       + `<span class="px"><b class="${cls}" style="font-size:18px">${sgn(x.pct)}%</b> <span class="mu">option about ${optPct(x.pct) >= 0 ? '+' : ''}${optPct(x.pct)}%</span></span></div>`
-      + `<div class="mu">Entry ${f2(t.e)} | Now ${f2(t.last)} | Stop ${f2(t.sl)} | T1 ${f2(t.t1)} | T2 ${f2(t.t2)}</div>`
+      + `<div class="mu">Signal ${hhmm(t.t)} | Entry ${entryTimeStr(t, x.o)} | Entry ${f2(t.e)} | Now ${f2(t.last)} | Stop ${f2(t.sl)} | T1 ${f2(t.t1)} | T2 ${f2(t.t2)}</div>`
       + levelBar(t)
       + `<div class="mu">${esc(a.reason)}</div>`
       + `<div class="mu">Confirmations ${a.supportive} of ${a.max} support | Suggested stop ${f2(a.trail)} (${esc(a.trailNote)})</div></button>`;
@@ -2061,7 +2063,7 @@ function renderDetail() {
   const hist = hs.trig >= 10 ? `Grade ${esc(t.grade)} signals on this account reached Target 1 in ${Math.round(hs.t1 / hs.trig * 100)}% of ${hs.trig} entered trades.` : `Not enough history yet (needs 10 entered Grade ${esc(t.grade)} trades, has ${hs.trig}).`;
   body.innerHTML = `<button class="btn x" data-a="close" type="button">Close</button>`
     + `<h2>${esc(t.sym)} <em class="${t.up ? 'u2' : 'd2'}" style="font-style:normal;font-size:13px;padding:2px 10px;border-radius:12px">Buy ${side}</em> <span class="gd ${esc(t.grade)}">Grade ${esc(t.grade)}</span></h2>`
-    + `<p class="hint">Signal locked at ${hhmm(t.t)} IST at ${f2(t.p0)}. Strike: <b>${(t.isIdx || isIdxSym(t.sym)) ? otm(t.p0, t.up, t.sym) + ' ' + side + ' (1 OTM, ATM ' + atm(t.p0, t.sym) + ')' : itm(t.p0, t.up) + ' ' + side + ' (1 ITM, ATM ' + atm(t.p0) + ')'}</b>. ${esc(statusOf(t, o, over))}.</p>`
+    + `<p class="hint">Signal: <b>${hhmm(t.t)} IST</b> (at ${f2(t.p0)})${o.trig ? ` | Entry: <b>${entryTimeStr(t, o)} IST</b>` : ''}${over ? ` | Close: <b>${closeTimeStr(t, over)} IST</b>` : ''}. Strike: <b>${(t.isIdx || isIdxSym(t.sym)) ? otm(t.p0, t.up, t.sym) + ' ' + side + ' (1 OTM, ATM ' + atm(t.p0, t.sym) + ')' : itm(t.p0, t.up) + ' ' + side + ' (1 ITM, ATM ' + atm(t.p0) + ')'}</b>. ${esc(statusOf(t, o, over))}.</p>`
     + `<div class="box pad"><div class="mu">${over ? 'Close' : 'Running price'}</div><div class="big">${f2(c)} <span class="mu" style="font-size:14px;font-weight:500">${sgn(mv)}% from signal</span></div>`
     + (o.trig ? `<div class="big ${cls}" style="margin-top:8px">${sgn(lp)}% <span style="font-size:14px;font-weight:600">stock P/L from entry</span></div>`
         + `<div class="mu">Option estimate about ${optPct(lp) >= 0 ? '+' : ''}${optPct(lp)}% (stock % x ${st.lev}) | ${sgn(k * (c - t.e))} per share | ${(t.risk > 0 ? k * (c - t.e) / t.risk : 0).toFixed(2)}R</div>`
@@ -2274,7 +2276,7 @@ function renderTrack() {
   $('#trList').innerHTML = list.length ? list.map(t => {
     const o = outcome(t), over = isOver(t, ctx), r = tradeR(t, o), pp = pnlPct(t, o), k = t.up ? 1 : -1;
     const mv = k * (t.last - t.p0) / t.p0 * 100, cls = r === null ? 'mu' : r > 0 ? 'u' : r < 0 ? 'd' : 'mu';
-    return `<div class="tr"><div class="l1"><span class="mu">${esc(t.date.slice(5))} ${hhmm(t.t)}</span><b>${esc(t.sym)}</b><span class="gd ${esc(t.grade)}">${esc(t.grade)}</span><span class="mu">${t.up ? 'CE' : 'PE'}</span>`
+    return `<div class="tr"><div class="l1"><span class="mu">${esc(t.date.slice(5))} Sig ${hhmm(t.t)}${o.trig ? ' | In ' + entryTimeStr(t, o) : ''}${over ? ' | Out ' + closeTimeStr(t, over) : ''}</span><b>${esc(t.sym)}</b><span class="gd ${esc(t.grade)}">${esc(t.grade)}</span><span class="mu">${t.up ? 'CE' : 'PE'}</span>`
       + `<span class="s ${cls}">${esc(statusOf(t, o, over))}${r === null ? '' : ' ' + (r >= 0 ? '+' : '') + r.toFixed(2) + 'R'}</span></div>`
       + `<div class="mu">Signal ${f2(t.p0)} to ${over ? 'close' : 'now'} ${f2(t.last)} (${sgn(mv)}% from signal) | Entry ${f2(t.e)} ${o.trig ? 'hit' : 'not hit'} | Stop ${f2(t.sl)} | T1 ${f2(t.t1)} | T2 ${f2(t.t2)}`
       + (o.trig ? ` | stock ${sgn(pp)}%, option about ${optPct(pp) >= 0 ? '+' : ''}${optPct(pp)}%` : '') + '</div></div>';
@@ -2284,10 +2286,10 @@ $('#trExport').onclick = () => {
   const ctx = getCtx(), trades = loadTrades();
   if (!trades.length) { alert('No signal history to export yet.'); return; }
   const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
-  const rows = [['Date','Time_IST','Symbol','Side','Grade','Sector','SignalPrice','Entry','Stop','T1','T2','Last','Triggered','Status','GrossR','NetR','StockPnLPct'].join(',')];
+  const rows = [['Date','Signal_Time_IST','Entry_Time_IST','Close_Time_IST','Symbol','Side','Grade','Sector','SignalPrice','Entry','Stop','T1','T2','Last','Triggered','Status','GrossR','NetR','StockPnLPct'].join(',')];
   for (const t of trades) {
     const o = outcome(t), over = isOver(t, ctx), gr = tradeR(t, o), nr = gr === null ? null : (over ? gr - (st.slipR || 0) : gr), pp = pnlPct(t, o);
-    rows.push([t.date, hhmm(t.t), t.sym, t.up ? 'CE' : 'PE', t.grade, t.sector || '', f2(t.p0), f2(t.e), f2(t.sl), f2(t.t1), f2(t.t2), f2(t.last), o.trig ? 'Yes' : 'No', statusOf(t, o, over), gr === null ? '' : gr.toFixed(2), nr === null ? '' : nr.toFixed(2), pp === null ? '' : pp.toFixed(2)].map(q).join(','));
+    rows.push([t.date, hhmm(t.t), entryTimeStr(t, o), closeTimeStr(t, over), t.sym, t.up ? 'CE' : 'PE', t.grade, t.sector || '', f2(t.p0), f2(t.e), f2(t.sl), f2(t.t1), f2(t.t2), f2(t.last), o.trig ? 'Yes' : 'No', statusOf(t, o, over), gr === null ? '' : gr.toFixed(2), nr === null ? '' : nr.toFixed(2), pp === null ? '' : pp.toFixed(2)].map(q).join(','));
   }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([rows.join('\n')], {type: 'text/csv;charset=utf-8'}));
@@ -2545,7 +2547,7 @@ function sigCard(t, ctx) {
     + `<span class="p ${pct === null ? 'mu' : pct >= 0 ? 'u' : 'd'}">${pct === null ? '-' : sgn(pct) + '%'}</span></div>`
     + `<div class="sc-b"><div><small>Entry</small><b>&#8377;${f2(t.e)}</b></div><div class="t"><small>T1</small><b>&#8377;${f2(t.t1)}</b></div>${sp}`
     + `<div><small>${over ? 'Last' : 'CMP'}</small><b>&#8377;${f2(t.last)}</b></div><div class="t"><small>T2</small><b>&#8377;${f2(t.t2)}</b></div>`
-    + `<div class="s"><small>SL</small><b>&#8377;${f2(t.sl)}</b></div><div><small>Signal</small><b>${hhmm(t.t)}</b></div></div>`
+    + `<div class="s"><small>SL</small><b>&#8377;${f2(t.sl)}</b></div><div><small>${over ? 'Close' : o.trig ? 'Entry' : 'Signal'}</small><b>${over ? closeTimeStr(t, over) : o.trig ? entryTimeStr(t, o) : hhmm(t.t)}</b></div></div>`
     + `<div class="mbar" aria-hidden="true">${mk(t.sl, 'SL', '#ff6b6b')}${mk(t.e, 'Entry', '#3d7bd9')}${mk(t.t1, 'T1', '#3ccf91')}${mk(t.t2, 'T2', '#3ccf91')}<b class="now" style="left:${pos(t.last)}%"></b></div>`
     + `<div class="sc-f ${noteCls}"><i>${noteCls === 'd' ? '!' : '&#10003;'}</i><span title="${esc(a.reason)}">${esc(a.reason)}</span><em>${pill}</em></div></button>`;
 }
