@@ -11,6 +11,10 @@
 <meta property="og:description" content="Locked intraday signals, live P/L and hold/book/exit confirmations.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e1621'/%3E%3Cpath d='M44 18H26a8 8 0 0 0 0 16h12a8 8 0 0 1 0 16H20' fill='none' stroke='%23f2b441' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>(function(){try{var t=localStorage.getItem('stranger-theme');if(t!=='obsidian'&&t!=='cyber'&&t!=='titanium')t='obsidian';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','obsidian');}})();</script>
 <style>
 :root{--bg:#0e1621;--card:#16212f;--line:#263648;--tx:#e8edf2;--mu:#8fa0b3;--ac:#f2b441;--acx:#241a02;--up:#3ccf91;--dn:#ff6b6b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -250,6 +254,592 @@ nav button.on{color:#fff;box-shadow:inset 0 3px 0 var(--bl)}nav button.on svg{co
 .secr .tr2{height:8px;border-radius:4px;background:rgba(255,255,255,.05);overflow:hidden}.secr .tr2 i{display:block;height:100%;border-radius:4px}
 .secr b{text-align:right}
 @media(max-width:560px){.fx-top{flex-wrap:wrap}.fx-pl{order:3;width:100%;transform:none}.fx-pl>*{transform:none}.fx-lv{grid-template-columns:repeat(3,minmax(0,1fr))}.seg{margin-left:0;width:100%}.seg .chip{flex:1}}
+
+/* =====================================================================
+   STRANGER 2036 — MULTI-THEME SPATIAL ENGINE (3 USER-SELECTABLE THEMES)
+   1. obsidian  : Obsidian Spatial HUD (VisionOS x Quant Desk)
+   2. cyber     : Cyber-Monolith (Tactical Sci-Fi Radar + HUD Chamfers)
+   3. titanium  : Stealth Titanium (Luxury Institutional Terminal)
+   ===================================================================== */
+:root, html[data-theme="obsidian"]{
+  --bg:#030407;
+  --bg-solid:#080b12;
+  --card:rgba(255,255,255,.034);
+  --line:rgba(255,255,255,.085);
+  --bd:rgba(255,255,255,.10);
+  --bd-hi:rgba(255,255,255,.20);
+  --tx:#F1F5F9;
+  --mu:#8796AB;
+  --ac:#E2E8F0;
+  --acx:#05070A;
+  --bl:#E2E8F0;
+  --blx:#05070A;
+  --up:#00FFA3;
+  --dn:#FF2E54;
+  --warn:#F5C451;
+  --glass:linear-gradient(165deg,rgba(255,255,255,.058),rgba(255,255,255,.014));
+  --glass-hi:linear-gradient(165deg,rgba(255,255,255,.085),rgba(255,255,255,.02));
+  --nav-bg:rgba(7,9,15,.78);
+  --hdr-bg:rgba(3,4,7,.76);
+  --sheet-bg:rgba(8,11,18,.94);
+  --dot:rgba(255,255,255,.045);
+  --aura:rgba(226,232,240,.11);
+  --aura2:rgba(0,255,163,.06);
+  --spec:rgba(255,255,255,.16);
+  --shadow:0 16px 40px -16px rgba(0,0,0,.85);
+  --radius:16px;
+}
+html[data-theme="cyber"]{
+  --bg:#07090E;
+  --bg-solid:#0B1019;
+  --card:rgba(12,18,28,.82);
+  --line:rgba(0,240,255,.14);
+  --bd:rgba(0,240,255,.22);
+  --bd-hi:rgba(0,240,255,.46);
+  --tx:#ECFEFF;
+  --mu:#7E9AB0;
+  --ac:#00F0FF;
+  --acx:#031317;
+  --bl:#00F0FF;
+  --blx:#031317;
+  --up:#B4FF39;
+  --dn:#FF3B30;
+  --warn:#FFB800;
+  --glass:linear-gradient(160deg,rgba(14,26,42,.82),rgba(7,10,16,.93));
+  --glass-hi:linear-gradient(160deg,rgba(0,240,255,.09),rgba(7,10,16,.94));
+  --nav-bg:rgba(7,11,18,.84);
+  --hdr-bg:rgba(7,9,14,.80);
+  --sheet-bg:rgba(8,13,22,.95);
+  --dot:rgba(0,240,255,.075);
+  --aura:rgba(0,240,255,.14);
+  --aura2:rgba(180,255,57,.06);
+  --spec:rgba(0,240,255,.26);
+  --shadow:0 16px 38px -16px rgba(0,0,0,.9),0 0 24px -14px rgba(0,240,255,.32);
+  --radius:12px;
+}
+html[data-theme="titanium"]{
+  --bg:#0A0A0C;
+  --bg-solid:#141418;
+  --card:#141418;
+  --line:rgba(255,255,255,.08);
+  --bd:rgba(229,192,123,.16);
+  --bd-hi:rgba(229,192,123,.36);
+  --tx:#F4F2ED;
+  --mu:#949088;
+  --ac:#E5C07B;
+  --acx:#161106;
+  --bl:#E5C07B;
+  --blx:#161106;
+  --up:#10D98D;
+  --dn:#F43F5E;
+  --warn:#E5C07B;
+  --glass:linear-gradient(158deg,rgba(28,28,34,.92),rgba(15,15,19,.96));
+  --glass-hi:linear-gradient(158deg,rgba(36,35,42,.95),rgba(18,18,22,.98));
+  --nav-bg:rgba(16,16,20,.86);
+  --hdr-bg:rgba(10,10,12,.82);
+  --sheet-bg:rgba(16,16,20,.96);
+  --dot:rgba(229,192,123,.042);
+  --aura:rgba(229,192,123,.11);
+  --aura2:rgba(16,217,141,.05);
+  --spec:rgba(255,255,255,.11);
+  --shadow:0 18px 42px -18px rgba(0,0,0,.88);
+  --radius:14px;
+}
+
+/* Reactive Market Aura + Tactical Micro-Dot Grid */
+html,body{
+  background:var(--bg)!important;
+  color:var(--tx);
+  font-family:"Space Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+body{
+  position:relative;
+  background-image:none!important;
+  overflow-x:hidden;
+}
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  background:
+    radial-gradient(960px 440px at 50% -12%,var(--aura),transparent 65%),
+    radial-gradient(640px 420px at 92% 4%,var(--aura2),transparent 62%);
+  transition:background .8s ease,opacity .8s ease;
+}
+html[data-bias="up"] body::before{
+  background:
+    radial-gradient(1040px 460px at 50% -14%,color-mix(in srgb,var(--up) 17%,transparent),transparent 66%),
+    radial-gradient(680px 420px at 88% 0%,color-mix(in srgb,var(--bl) 9%,transparent),transparent 60%);
+}
+html[data-bias="dn"] body::before{
+  background:
+    radial-gradient(1040px 460px at 50% -14%,color-mix(in srgb,var(--dn) 18%,transparent),transparent 66%),
+    radial-gradient(680px 420px at 14% 0%,color-mix(in srgb,var(--dn) 8%,transparent),transparent 60%);
+}
+body::after{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  background-image:radial-gradient(var(--dot) 1px,transparent 1px);
+  background-size:24px 24px;
+  mask-image:linear-gradient(180deg,rgba(0,0,0,.9),rgba(0,0,0,.3) 70%,transparent);
+  -webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.9),rgba(0,0,0,.3) 70%,transparent);
+}
+main{position:relative;z-index:1}
+
+/* Quant-Desk Monospace Typography for all numeric readouts */
+.tile>div>b,.fx-lv b,.fx-pl b,.sc-h .p,.sc-b b,.big,.clk,.tk,.lvl b,td,.tr .s,.wr li b,.secr b,.fx-bar .m s,.pb .mk s{
+  font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:-.02em;
+}
+h1,.sb-brand b{
+  font-family:"Space Grotesk",system-ui,sans-serif;
+  letter-spacing:.22em;
+  font-weight:700;
+}
+.dtitle h2{
+  font-weight:700;
+  letter-spacing:-.02em;
+}
+.tile small,.fx-lv small,.sc-b small,.lvl small,th,.sb-stat small{
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  font-size:10.5px;
+  font-weight:600;
+}
+
+/* Specular Light-Catching Glass Surfaces */
+.box,.dcard,.tile,.fc:not(.fx),.fxh{
+  background:var(--glass);
+  border:1px solid var(--bd);
+  border-radius:var(--radius);
+  -webkit-backdrop-filter:blur(18px);
+  backdrop-filter:blur(18px);
+  box-shadow:var(--shadow),inset 0 1px 0 var(--spec);
+  transition:border-color .22s ease,transform .22s ease,box-shadow .22s ease;
+}
+.tile:hover,.dcard:hover{
+  border-color:var(--bd-hi);
+}
+.tile .ti{
+  background:color-mix(in srgb,var(--bl) 12%,transparent);
+  color:var(--bl);
+  border:1px solid color-mix(in srgb,var(--bl) 24%,transparent);
+}
+.tile .ti.g{
+  background:color-mix(in srgb,var(--up) 12%,transparent);
+  color:var(--up);
+  border:1px solid color-mix(in srgb,var(--up) 26%,transparent);
+}
+.tile .ti.y{
+  background:color-mix(in srgb,var(--warn) 12%,transparent);
+  color:var(--warn);
+  border:1px solid color-mix(in srgb,var(--warn) 26%,transparent);
+}
+.hi,.lnk{color:var(--bl);stroke:var(--bl)}
+.sb-tag{
+  background:linear-gradient(135deg,color-mix(in srgb,var(--bl) 14%,transparent),color-mix(in srgb,var(--up) 8%,transparent));
+  border:1px solid var(--bd);
+}
+.sb-tag b{color:var(--bl)}
+
+/* Frosted Glass Top Bar */
+header.tb{
+  z-index:12;
+  background:var(--hdr-bg);
+  -webkit-backdrop-filter:blur(20px) saturate(150%);
+  backdrop-filter:blur(20px) saturate(150%);
+  border-bottom:1px solid var(--line);
+  box-shadow:inset 0 -1px 0 rgba(255,255,255,.03);
+}
+.tk{
+  background:var(--glass);
+  border:1px solid var(--bd);
+  border-radius:11px;
+  box-shadow:inset 0 1px 0 var(--spec);
+}
+.pill{
+  background:color-mix(in srgb,var(--bg-solid) 80%,transparent);
+  border-color:var(--bd);
+}
+.pill.live{
+  color:var(--up);
+  border-color:color-mix(in srgb,var(--up) 55%,transparent);
+  background:color-mix(in srgb,var(--up) 10%,transparent);
+  box-shadow:0 0 14px -4px color-mix(in srgb,var(--up) 65%,transparent);
+}
+.ib{
+  position:relative;
+  background:var(--glass);
+  border:1px solid var(--bd);
+  color:var(--mu);
+  transition:border-color .2s ease,color .2s ease,transform .15s ease;
+}
+.ib:hover{border-color:var(--bd-hi);color:var(--tx)}
+.ib:active{transform:scale(.94)}
+#themeBtn::after{
+  content:"";
+  position:absolute;
+  top:5px;
+  right:5px;
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:var(--bl);
+  box-shadow:0 0 8px var(--bl);
+}
+
+/* Decluttered Sleek Glass Filter Pills & Buttons */
+.chip{
+  background:color-mix(in srgb,var(--bg-solid) 72%,transparent);
+  border:1px solid var(--bd);
+  color:var(--tx);
+  border-radius:999px;
+  -webkit-backdrop-filter:blur(12px);
+  backdrop-filter:blur(12px);
+  transition:all .18s ease;
+}
+.chip:hover:not(:disabled){border-color:var(--bd-hi)}
+.chip.on{
+  background:color-mix(in srgb,var(--bl) 16%,var(--bg-solid));
+  border-color:var(--bl);
+  color:var(--bl);
+  font-weight:700;
+  box-shadow:0 0 18px -6px color-mix(in srgb,var(--bl) 70%,transparent),inset 0 1px 0 var(--spec);
+}
+.seg .chip{
+  background:color-mix(in srgb,var(--bg-solid) 76%,transparent);
+  border-radius:10px;
+}
+.seg .chip.on{
+  background:color-mix(in srgb,var(--bl) 18%,var(--bg-solid));
+  border-color:var(--bl);
+  color:var(--tx);
+  box-shadow:0 0 16px -5px color-mix(in srgb,var(--bl) 75%,transparent);
+}
+.find input,.set input,.sheet input[type=email],.sheet input[type=password],.sheet input[type=text],.sheet input[type=url]{
+  background:color-mix(in srgb,var(--bg-solid) 86%,transparent);
+  border:1px solid var(--bd);
+  color:var(--tx);
+  border-radius:11px;
+}
+.find input:focus,.set input:focus,.sheet input:focus{
+  outline:none;
+  border-color:var(--bl);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--bl) 18%,transparent);
+}
+.find button,.btn.p{
+  background:var(--bl);
+  border:1px solid var(--bl);
+  color:var(--blx);
+  font-weight:700;
+  border-radius:11px;
+  box-shadow:0 6px 20px -8px color-mix(in srgb,var(--bl) 75%,transparent);
+}
+.btn{
+  background:var(--glass);
+  border:1px solid var(--bd);
+  color:var(--tx);
+  border-radius:11px;
+}
+.btn:hover:not(:disabled){border-color:var(--bd-hi)}
+.lvl{
+  background:color-mix(in srgb,var(--bg-solid) 80%,transparent);
+  border:1px solid var(--line);
+}
+th,td,.tr,.gv,.ci,.secr,.disc{border-color:var(--line)!important}
+
+/* Signal Cards: OLED Glass + Glowing Left CE/PE Edge Strip */
+.fx{
+  --gc:var(--up);
+  position:relative;
+  overflow:hidden;
+  padding:15px 15px 12px 19px;
+  border-radius:var(--radius);
+  border:1px solid color-mix(in srgb,var(--gc) 36%,var(--bd));
+  background:
+    radial-gradient(120% 130% at 0% 0%,color-mix(in srgb,var(--gc) 13%,transparent),transparent 54%),
+    var(--glass);
+  -webkit-backdrop-filter:blur(18px);
+  backdrop-filter:blur(18px);
+  box-shadow:var(--shadow),inset 0 1px 0 var(--spec);
+}
+.fx::before{
+  content:"";
+  position:absolute;
+  left:0;
+  top:10px;
+  bottom:10px;
+  width:3px;
+  border-radius:0 4px 4px 0;
+  background:var(--gc);
+  box-shadow:0 0 12px var(--gc);
+}
+.fx:has(.fx-side.ce)::before{
+  background:var(--up);
+  box-shadow:0 0 14px var(--up);
+}
+.fx:has(.fx-side.pe)::before{
+  background:var(--dn);
+  box-shadow:0 0 14px var(--dn);
+}
+.fx:hover{
+  border-color:color-mix(in srgb,var(--gc) 72%,var(--bd-hi));
+  transform:translateY(-1px);
+}
+.fx.c-book{--gc:var(--bl)}
+.fx.c-exit{--gc:var(--dn)}
+.fx.c-wait{--gc:#A78BFA}
+.fx.c-done{--gc:#64748B}
+.fx-logo{
+  border-radius:12px;
+  background:color-mix(in srgb,var(--bg-solid) 85%,rgba(255,255,255,.08));
+  border:1px solid var(--bd);
+  color:var(--tx);
+  box-shadow:inset 0 1px 0 var(--spec);
+}
+.fx-pl{
+  border:1px solid color-mix(in srgb,var(--gc) 42%,var(--bd));
+  background:color-mix(in srgb,var(--gc) 9%,var(--bg-solid));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+}
+.fx-pl span{color:var(--mu)}
+.fx-side,.u2,.d2{
+  border-radius:8px;
+  letter-spacing:.05em;
+}
+.fx-side.ce,.u2{
+  background:color-mix(in srgb,var(--up) 15%,transparent);
+  border:1px solid color-mix(in srgb,var(--up) 52%,transparent);
+  color:var(--up);
+}
+.fx-side.pe,.d2{
+  background:color-mix(in srgb,var(--dn) 15%,transparent);
+  border:1px solid color-mix(in srgb,var(--dn) 52%,transparent);
+  color:var(--dn);
+}
+.act.hold{background:var(--up);color:#03180E}
+.act.book{background:var(--warn);color:#1A1302}
+.act.exit{background:var(--dn);color:#FFF}
+.act.wait{
+  background:color-mix(in srgb,var(--bg-solid) 75%,transparent);
+  border:1px solid var(--bd);
+  color:var(--mu);
+}
+.fxh svg rect{fill:var(--up)}
+.fxh svg path{stroke:var(--up)}
+
+/* Glowing Laser Track for SL -> Entry -> T1 -> T2 */
+@keyframes strPulse{
+  0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--bl) 70%,transparent),0 0 12px var(--bl)}
+  50%{box-shadow:0 0 0 6px transparent,0 0 16px var(--bl)}
+}
+.fx-bar,.mbar{
+  background:linear-gradient(90deg,var(--dn),var(--bl) 36%,var(--up) 76%,var(--up));
+  box-shadow:0 0 12px -2px color-mix(in srgb,var(--up) 45%,transparent);
+}
+.fx-bar .m s{
+  background:color-mix(in srgb,var(--c) 16%,var(--bg-solid));
+  border:1px solid color-mix(in srgb,var(--c) 36%,transparent);
+  color:var(--tx);
+}
+.fx-bar .now,.mbar .now,.pb .now{
+  background:#fff;
+  border-color:var(--bl);
+  animation:strPulse 2.2s ease-in-out infinite;
+}
+.pb{
+  background:color-mix(in srgb,var(--bg-solid) 88%,transparent);
+  border-color:var(--bd);
+}
+
+/* Segmented LED-Style Timeframe Bars on Analyze Tab */
+.gb{
+  height:10px;
+  border-radius:4px;
+  background:linear-gradient(90deg,var(--dn),#4B5563 50%,var(--up));
+  overflow:visible;
+  box-shadow:inset 0 0 6px rgba(0,0,0,.6);
+}
+.gb::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:4px;
+  background:repeating-linear-gradient(90deg,transparent 0 7.5%,var(--bg-solid) 7.5% 10%);
+  pointer-events:none;
+}
+.gb i{
+  z-index:2;
+  top:-4px;
+  width:5px;
+  height:18px;
+  border-radius:3px;
+  background:#fff;
+  box-shadow:0 0 10px rgba(255,255,255,.85);
+}
+
+/* Cyber-Monolith Exclusive: 45-Degree Chamfered HUD Geometry */
+html[data-theme="cyber"] .tile,
+html[data-theme="cyber"] .fxh,
+html[data-theme="cyber"] #fnoDay,
+html[data-theme="cyber"] #fnoAct{
+  border-radius:4px;
+  clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));
+  border-top-color:rgba(0,240,255,.38);
+}
+html[data-theme="cyber"] .fx-pl{
+  transform:none;
+  border-radius:4px;
+  clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));
+}
+html[data-theme="cyber"] .fx-pl>*{transform:none}
+
+/* Floating Frosted-Glass Bottom Dock (Mobile) + Sleek Glass Sidebar (Desktop) */
+nav{
+  z-index:15;
+  background:var(--nav-bg);
+  -webkit-backdrop-filter:blur(22px) saturate(165%);
+  backdrop-filter:blur(22px) saturate(165%);
+}
+@media(max-width:999px){
+  main{padding:0 12px calc(104px + env(safe-area-inset-bottom,0px))}
+  nav{
+    left:10px;
+    right:10px;
+    bottom:calc(10px + env(safe-area-inset-bottom,0px));
+    padding:4px 6px;
+    border-radius:22px;
+    border:1px solid var(--bd-hi);
+    box-shadow:0 16px 38px rgba(0,0,0,.72),inset 0 1px 0 var(--spec);
+  }
+  nav button{
+    position:relative;
+    padding:8px 2px 10px;
+    border-radius:16px;
+    color:var(--mu);
+    transition:color .2s ease,background .2s ease;
+  }
+  nav button.on{
+    color:var(--bl);
+    background:color-mix(in srgb,var(--bl) 11%,transparent);
+    box-shadow:none;
+  }
+  nav button.on svg{
+    color:var(--bl);
+    filter:drop-shadow(0 0 8px color-mix(in srgb,var(--bl) 80%,transparent));
+  }
+  nav button.on::before{
+    content:"";
+    position:absolute;
+    bottom:3px;
+    left:50%;
+    transform:translateX(-50%);
+    width:18px;
+    height:3px;
+    border-radius:99px;
+    background:var(--bl);
+    box-shadow:0 0 10px var(--bl);
+  }
+}
+@media(min-width:1000px){
+  nav{
+    border-right:1px solid var(--line);
+    box-shadow:inset -1px 0 0 rgba(255,255,255,.03);
+  }
+  nav button:hover{
+    color:var(--tx);
+    background:color-mix(in srgb,var(--bl) 8%,transparent);
+  }
+  nav button.on{
+    color:var(--tx);
+    background:linear-gradient(90deg,color-mix(in srgb,var(--bl) 20%,transparent),transparent);
+    box-shadow:inset 3px 0 0 var(--bl);
+  }
+  nav button.on svg{
+    color:var(--bl);
+    filter:drop-shadow(0 0 7px color-mix(in srgb,var(--bl) 70%,transparent));
+  }
+}
+
+/* Overlays & Theme Picker Studio */
+.ov{
+  z-index:30;
+  background:rgba(0,0,0,.72);
+  -webkit-backdrop-filter:blur(8px);
+  backdrop-filter:blur(8px);
+}
+.sheet{
+  background:var(--sheet-bg);
+  border:1px solid var(--bd-hi);
+  box-shadow:0 24px 60px rgba(0,0,0,.85),inset 0 1px 0 var(--spec);
+}
+.pf .tip{background:var(--bg-solid);border-color:var(--bd)}
+.th-grid{display:grid;gap:10px;margin:12px 0 6px}
+.th-opt{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  width:100%;
+  text-align:left;
+  padding:13px 14px;
+  border-radius:14px;
+  border:1px solid var(--bd);
+  background:var(--glass);
+  color:var(--tx);
+  font:inherit;
+  cursor:pointer;
+  transition:border-color .2s ease,transform .18s ease,box-shadow .2s ease;
+}
+.th-opt:hover{border-color:var(--bd-hi);transform:translateY(-1px)}
+.th-opt.on{
+  border-color:var(--bl);
+  background:var(--glass-hi);
+  box-shadow:0 0 22px -8px color-mix(in srgb,var(--bl) 75%,transparent),inset 0 1px 0 var(--spec);
+}
+.th-sw{
+  width:52px;
+  height:52px;
+  flex:none;
+  border-radius:12px;
+  position:relative;
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,.16);
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  grid-template-rows:1fr 1fr;
+  padding:6px;
+  gap:4px;
+}
+.th-sw i{display:block;border-radius:4px}
+.th-info{flex:1;min-width:0}
+.th-info b{display:block;font-size:15px;letter-spacing:-.01em}
+.th-info span{display:block;font-size:12.5px;color:var(--mu);margin-top:2px}
+.th-chk{
+  flex:none;
+  font-size:11.5px;
+  font-weight:700;
+  padding:4px 10px;
+  border-radius:999px;
+  border:1px solid var(--bd);
+  color:var(--mu);
+}
+.th-opt.on .th-chk{
+  background:var(--bl);
+  border-color:var(--bl);
+  color:var(--blx);
+}
+@media(prefers-reduced-motion:reduce){
+  .fx-bar .now,.mbar .now,.pb .now{animation:none}
+  *{transition:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -257,6 +847,7 @@ nav button.on{color:#fff;box-shadow:inset 0 3px 0 var(--bl)}nav button.on svg{co
   <div class="brand mob"><svg class="logo" viewBox="0 0 64 64" role="img" aria-label="Stranger logo"><defs><linearGradient id="lg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#1d6fe0"/><stop offset="1" stop-color="#3ccf91"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="#0c1a2e" stroke="#1f3b63"/><path d="M12 48 26 34l8 7 18-21" fill="none" stroke="url(#lg)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M42 18h10v10" fill="none" stroke="#3ccf91" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><div><h1>STRANGER</h1><span class="sub">NSE OPTION SCANNER</span></div></div>
   <div class="ticks" id="ticks" aria-label="Market indices"><span class="tk mu">Index data loads with the first scan</span></div>
   <div class="hr"><span class="pill" id="mkt" aria-live="polite">Market status...</span><span class="clk" id="clk"></span>
+    <button class="ib" id="themeBtn" type="button" aria-label="Switch theme" title="Switch theme"><svg viewBox="0 0 24 24"><path d="M12 2 3 7l9 5 9-5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg></button>
     <button class="ib" id="bellBtn" type="button" aria-label="Sound and notification alerts" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/></svg></button>
     <button class="chip sm" id="acctBtn" type="button">Login</button></div>
 </header>
@@ -414,6 +1005,39 @@ nav button.on{color:#fff;box-shadow:inset 0 3px 0 var(--bl)}nav button.on svg{co
 
 <div id="dlg" class="ov" hidden role="dialog" aria-modal="true" aria-label="Signal details"><div class="sheet" id="dlgBody"></div></div>
 <div id="acct" class="ov" hidden role="dialog" aria-modal="true" aria-label="Account"><div class="sheet" id="acctBody"></div></div>
+<div id="themeDlg" class="ov" hidden role="dialog" aria-modal="true" aria-label="Choose theme">
+  <div class="sheet">
+    <button class="btn x" id="themeClose" type="button">Close</button>
+    <h2>Select Theme</h2>
+    <p class="hint">Pick your favourite cockpit style. Your choice is saved automatically on this device.</p>
+    <div class="th-grid" id="themeGrid">
+      <button type="button" class="th-opt" data-th="obsidian">
+        <span class="th-sw" style="background:#030407" aria-hidden="true">
+          <i style="background:#161b26"></i><i style="background:#E2E8F0"></i>
+          <i style="background:#00FFA3"></i><i style="background:#FF2E54"></i>
+        </span>
+        <span class="th-info"><b>Obsidian Spatial HUD</b><span>Pitch-black OLED glass, Ice Silver controls, Electric Mint &amp; Laser Coral signals.</span></span>
+        <span class="th-chk">Use</span>
+      </button>
+      <button type="button" class="th-opt" data-th="cyber">
+        <span class="th-sw" style="background:#07090E" aria-hidden="true">
+          <i style="background:#122436"></i><i style="background:#00F0FF"></i>
+          <i style="background:#B4FF39"></i><i style="background:#FF3B30"></i>
+        </span>
+        <span class="th-info"><b>Cyber-Monolith</b><span>Tactical dot-grid radar, chamfered HUD corners, Plasma Cyan &amp; Neon Lime accents.</span></span>
+        <span class="th-chk">Use</span>
+      </button>
+      <button type="button" class="th-opt" data-th="titanium">
+        <span class="th-sw" style="background:#0A0A0C" aria-hidden="true">
+          <i style="background:#1c1c22"></i><i style="background:#E5C07B"></i>
+          <i style="background:#10D98D"></i><i style="background:#F43F5E"></i>
+        </span>
+        <span class="th-info"><b>Stealth Titanium</b><span>Brushed graphite &amp; Champagne Gold institutional finish for zero eye fatigue.</span></span>
+        <span class="th-chk">Use</span>
+      </button>
+    </div>
+  </div>
+</div>
 
 <script>
 const $ = s => document.querySelector(s);
@@ -2007,6 +2631,77 @@ document.querySelectorAll('nav button').forEach(b => b.onclick = () => show(b.da
 const h = location.hash.slice(1);
 show(DRAW[h] ? h : 'dash');
 initCloud();
+</script>
+
+<script>
+(function(){
+  var THEMES = {obsidian:'#030407', cyber:'#07090E', titanium:'#0A0A0C'};
+  var dlg = document.getElementById('themeDlg');
+  var btn = document.getElementById('themeBtn');
+  var closeBtn = document.getElementById('themeClose');
+  var grid = document.getElementById('themeGrid');
+  var meta = document.querySelector('meta[name="theme-color"]');
+
+  function getTheme(){
+    var t = document.documentElement.getAttribute('data-theme');
+    return THEMES[t] ? t : 'obsidian';
+  }
+  function applyTheme(t, persist){
+    if (!THEMES[t]) t = 'obsidian';
+    document.documentElement.setAttribute('data-theme', t);
+    if (meta) meta.setAttribute('content', THEMES[t]);
+    if (persist) { try { localStorage.setItem('stranger-theme', t); } catch (e) {} }
+    if (grid) {
+      grid.querySelectorAll('.th-opt').forEach(function(el){
+        var on = el.dataset.th === t;
+        el.classList.toggle('on', on);
+        el.setAttribute('aria-pressed', on ? 'true' : 'false');
+        var chk = el.querySelector('.th-chk');
+        if (chk) chk.textContent = on ? 'Active' : 'Use';
+      });
+    }
+  }
+  function openTheme(){ if (dlg) { applyTheme(getTheme(), false); dlg.hidden = false; } }
+  function closeTheme(){ if (dlg) dlg.hidden = true; }
+
+  if (btn) btn.addEventListener('click', openTheme);
+  if (closeBtn) closeBtn.addEventListener('click', closeTheme);
+  if (dlg) dlg.addEventListener('click', function(e){
+    if (e.target === dlg) return closeTheme();
+    var opt = e.target.closest('.th-opt');
+    if (opt && opt.dataset.th) { applyTheme(opt.dataset.th, true); }
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' && dlg && !dlg.hidden) closeTheme();
+  });
+
+  // Reactive Market Aura: watches #fnoMkt & #ticks without touching trading scripts
+  function syncAura(){
+    var mkt = document.getElementById('fnoMkt');
+    var ticks = document.getElementById('ticks');
+    var bias = 'flat';
+    if (mkt && mkt.textContent) {
+      if (/Bullish/i.test(mkt.textContent)) bias = 'up';
+      else if (/Bearish/i.test(mkt.textContent)) bias = 'dn';
+    }
+    if (bias === 'flat' && ticks) {
+      var first = ticks.querySelector('.tk span');
+      if (first) {
+        if (first.classList.contains('u')) bias = 'up';
+        else if (first.classList.contains('d')) bias = 'dn';
+      }
+    }
+    document.documentElement.setAttribute('data-bias', bias);
+  }
+  var mo = new MutationObserver(syncAura);
+  var mktEl = document.getElementById('fnoMkt');
+  var tkEl = document.getElementById('ticks');
+  if (mktEl) mo.observe(mktEl, {childList:true, subtree:true, characterData:true});
+  if (tkEl) mo.observe(tkEl, {childList:true, subtree:true, characterData:true});
+
+  applyTheme(getTheme(), false);
+  syncAura();
+})();
 </script>
 </body>
 </html>
