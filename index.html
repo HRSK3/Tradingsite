@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script>(function(){try{var t=localStorage.getItem('stranger-theme');if(t!=='obsidian'&&t!=='cyber'&&t!=='titanium')t='obsidian';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','obsidian');}})();</script>
+<script>(function(){try{var t=localStorage.getItem('stranger-theme');if(t==='obsidian')t='cyber';if(t==='titanium')t='gold';if(t!=='cyber'&&t!=='nebula'&&t!=='gold')t='cyber';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','cyber');}})();</script>
 <style>
 :root{--bg:#0e1621;--card:#16212f;--line:#263648;--tx:#e8edf2;--mu:#8fa0b3;--ac:#f2b441;--acx:#241a02;--up:#3ccf91;--dn:#ff6b6b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -256,94 +256,97 @@ nav button.on{color:#fff;box-shadow:inset 0 3px 0 var(--bl)}nav button.on svg{co
 @media(max-width:560px){.fx-top{flex-wrap:wrap}.fx-pl{order:3;width:100%;transform:none}.fx-pl>*{transform:none}.fx-lv{grid-template-columns:repeat(3,minmax(0,1fr))}.seg{margin-left:0;width:100%}.seg .chip{flex:1}}
 
 /* =====================================================================
-   STRANGER 2036 — MULTI-THEME SPATIAL ENGINE (3 USER-SELECTABLE THEMES)
-   1. obsidian  : Obsidian Spatial HUD (VisionOS x Quant Desk)
-   2. cyber     : Cyber-Monolith (Tactical Sci-Fi Radar + HUD Chamfers)
-   3. titanium  : Stealth Titanium (Luxury Institutional Terminal)
+   STRANGER PRO — INSTITUTIONAL QUANT DESK ENGINE (3 LUMINOUS THEMES)
+   1. cyber   : Cyber Cyan (Midnight Navy + Electric Cyan Neon)
+   2. nebula  : Nebula Violet (Deep Cosmic Indigo + Vivid Violet/Magenta)
+   3. gold    : Royal Gold (Obsidian Black + Champagne/Royal Gold)
    ===================================================================== */
-:root, html[data-theme="obsidian"]{
-  --bg:#030407;
-  --bg-solid:#080b12;
-  --card:rgba(255,255,255,.034);
-  --line:rgba(255,255,255,.085);
-  --bd:rgba(255,255,255,.10);
-  --bd-hi:rgba(255,255,255,.20);
-  --tx:#F1F5F9;
-  --mu:#8796AB;
-  --ac:#E2E8F0;
-  --acx:#05070A;
-  --bl:#E2E8F0;
-  --blx:#05070A;
+:root, html[data-theme="cyber"]{
+  --bg:#050914;
+  --bg-solid:#0A1124;
+  --card:rgba(13,22,42,.78);
+  --line:rgba(0,229,255,.14);
+  --bd:rgba(0,229,255,.24);
+  --bd-hi:rgba(0,229,255,.52);
+  --tx:#ECFEFF;
+  --mu:#84A0C2;
+  --ac:#00E5FF;
+  --acx:#03131A;
+  --bl:#00E5FF;
+  --blx:#03131A;
+  --accent2:#3B82F6;
   --up:#00FFA3;
-  --dn:#FF2E54;
-  --warn:#F5C451;
-  --glass:linear-gradient(165deg,rgba(255,255,255,.058),rgba(255,255,255,.014));
-  --glass-hi:linear-gradient(165deg,rgba(255,255,255,.085),rgba(255,255,255,.02));
-  --nav-bg:rgba(7,9,15,.78);
-  --hdr-bg:rgba(3,4,7,.76);
-  --sheet-bg:rgba(8,11,18,.94);
-  --dot:rgba(255,255,255,.045);
-  --aura:rgba(226,232,240,.11);
-  --aura2:rgba(0,255,163,.06);
-  --spec:rgba(255,255,255,.16);
-  --shadow:0 16px 40px -16px rgba(0,0,0,.85);
+  --dn:#FF3366;
+  --warn:#FFB800;
+  --glass:linear-gradient(155deg,rgba(16,30,58,.84),rgba(7,12,26,.94));
+  --glass-hi:linear-gradient(155deg,rgba(0,229,255,.13),rgba(9,16,34,.95));
+  --nav-bg:rgba(6,11,24,.88);
+  --hdr-bg:rgba(5,9,20,.84);
+  --sheet-bg:rgba(8,14,30,.96);
+  --dot:rgba(0,229,255,.08);
+  --aura:rgba(0,229,255,.18);
+  --aura2:rgba(59,130,246,.12);
+  --spec:rgba(0,229,255,.28);
+  --shadow:0 16px 40px -16px rgba(0,0,0,.92),0 0 28px -14px rgba(0,229,255,.28);
   --radius:16px;
 }
-html[data-theme="cyber"]{
-  --bg:#07090E;
-  --bg-solid:#0B1019;
-  --card:rgba(12,18,28,.82);
-  --line:rgba(0,240,255,.14);
-  --bd:rgba(0,240,255,.22);
-  --bd-hi:rgba(0,240,255,.46);
-  --tx:#ECFEFF;
-  --mu:#7E9AB0;
-  --ac:#00F0FF;
-  --acx:#031317;
-  --bl:#00F0FF;
-  --blx:#031317;
-  --up:#B4FF39;
-  --dn:#FF3B30;
-  --warn:#FFB800;
-  --glass:linear-gradient(160deg,rgba(14,26,42,.82),rgba(7,10,16,.93));
-  --glass-hi:linear-gradient(160deg,rgba(0,240,255,.09),rgba(7,10,16,.94));
-  --nav-bg:rgba(7,11,18,.84);
-  --hdr-bg:rgba(7,9,14,.80);
-  --sheet-bg:rgba(8,13,22,.95);
-  --dot:rgba(0,240,255,.075);
-  --aura:rgba(0,240,255,.14);
-  --aura2:rgba(180,255,57,.06);
-  --spec:rgba(0,240,255,.26);
-  --shadow:0 16px 38px -16px rgba(0,0,0,.9),0 0 24px -14px rgba(0,240,255,.32);
-  --radius:12px;
+html[data-theme="nebula"]{
+  --bg:#070514;
+  --bg-solid:#110C26;
+  --card:rgba(21,14,46,.80);
+  --line:rgba(168,85,247,.16);
+  --bd:rgba(168,85,247,.28);
+  --bd-hi:rgba(236,72,153,.52);
+  --tx:#F5F3FF;
+  --mu:#A295C4;
+  --ac:#A855F7;
+  --acx:#140724;
+  --bl:#C084FC;
+  --blx:#140724;
+  --accent2:#EC4899;
+  --up:#00FFA3;
+  --dn:#FF3B5C;
+  --warn:#FBBF24;
+  --glass:linear-gradient(155deg,rgba(28,18,58,.86),rgba(10,7,24,.95));
+  --glass-hi:linear-gradient(155deg,rgba(168,85,247,.16),rgba(14,9,32,.96));
+  --nav-bg:rgba(10,7,24,.88);
+  --hdr-bg:rgba(7,5,20,.84);
+  --sheet-bg:rgba(13,9,30,.96);
+  --dot:rgba(192,132,252,.085);
+  --aura:rgba(168,85,247,.20);
+  --aura2:rgba(236,72,153,.12);
+  --spec:rgba(192,132,252,.30);
+  --shadow:0 16px 40px -16px rgba(0,0,0,.92),0 0 30px -14px rgba(168,85,247,.34);
+  --radius:16px;
 }
-html[data-theme="titanium"]{
-  --bg:#0A0A0C;
-  --bg-solid:#141418;
-  --card:#141418;
-  --line:rgba(255,255,255,.08);
-  --bd:rgba(229,192,123,.16);
-  --bd-hi:rgba(229,192,123,.36);
-  --tx:#F4F2ED;
-  --mu:#949088;
-  --ac:#E5C07B;
-  --acx:#161106;
-  --bl:#E5C07B;
-  --blx:#161106;
+html[data-theme="gold"]{
+  --bg:#080705;
+  --bg-solid:#14120C;
+  --card:rgba(24,20,13,.84);
+  --line:rgba(245,183,49,.14);
+  --bd:rgba(245,183,49,.26);
+  --bd-hi:rgba(255,209,102,.54);
+  --tx:#FAF6EE;
+  --mu:#A69B84;
+  --ac:#F5B731;
+  --acx:#1A1302;
+  --bl:#F5B731;
+  --blx:#1A1302;
+  --accent2:#D97706;
   --up:#10D98D;
   --dn:#F43F5E;
-  --warn:#E5C07B;
-  --glass:linear-gradient(158deg,rgba(28,28,34,.92),rgba(15,15,19,.96));
-  --glass-hi:linear-gradient(158deg,rgba(36,35,42,.95),rgba(18,18,22,.98));
-  --nav-bg:rgba(16,16,20,.86);
-  --hdr-bg:rgba(10,10,12,.82);
-  --sheet-bg:rgba(16,16,20,.96);
-  --dot:rgba(229,192,123,.042);
-  --aura:rgba(229,192,123,.11);
-  --aura2:rgba(16,217,141,.05);
-  --spec:rgba(255,255,255,.11);
-  --shadow:0 18px 42px -18px rgba(0,0,0,.88);
-  --radius:14px;
+  --warn:#FFD166;
+  --glass:linear-gradient(155deg,rgba(32,27,17,.88),rgba(13,11,8,.96));
+  --glass-hi:linear-gradient(155deg,rgba(245,183,49,.14),rgba(16,13,9,.97));
+  --nav-bg:rgba(13,11,8,.88);
+  --hdr-bg:rgba(8,7,5,.84);
+  --sheet-bg:rgba(16,14,10,.96);
+  --dot:rgba(245,183,49,.075);
+  --aura:rgba(245,183,49,.16);
+  --aura2:rgba(16,217,141,.08);
+  --spec:rgba(255,209,102,.24);
+  --shadow:0 16px 40px -16px rgba(0,0,0,.92),0 0 28px -14px rgba(245,183,49,.26);
+  --radius:16px;
 }
 
 /* Reactive Market Aura + Tactical Micro-Dot Grid */
@@ -840,6 +843,60 @@ nav{
   *{transition:none!important}
 }
 
+
+/* ===== HRITHIK PRO VISUAL UPGRADE: THEME PILLS + 5M RADAR + LUMINOUS CARDS ===== */
+.th-pills{display:flex;align-items:center;gap:5px;padding:3px;border-radius:999px;background:color-mix(in srgb,var(--bg-solid) 85%,transparent);border:1px solid var(--bd);flex:none}
+.th-p{border:0;background:transparent;color:var(--mu);font:inherit;font-size:11.5px;font-weight:600;padding:4px 9px;border-radius:999px;cursor:pointer;display:flex;align-items:center;gap:5px;white-space:nowrap;transition:all .18s ease}
+.th-p i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.th-p:hover{color:var(--tx)}
+.th-p.on{background:color-mix(in srgb,var(--bl) 20%,var(--bg-solid));color:var(--bl);box-shadow:0 0 12px -3px color-mix(in srgb,var(--bl) 75%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--bl) 55%,transparent)}
+@media(max-width:740px){.th-pills{display:none}}
+
+/* Glowing 5-Min Signal Radar Bar on Dashboard */
+.radar-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:12px 16px;margin-bottom:12px;border-radius:var(--radius);
+  background:linear-gradient(120deg,color-mix(in srgb,var(--bl) 14%,var(--bg-solid)),color-mix(in srgb,var(--accent2) 10%,var(--bg-solid)));
+  border:1px solid var(--bd-hi);
+  box-shadow:var(--shadow),inset 0 1px 0 var(--spec);
+}
+.radar-l{display:flex;align-items:center;gap:10px;min-width:0}
+.radar-dot{width:9px;height:9px;border-radius:50%;background:var(--up);box-shadow:0 0 12px var(--up);animation:strPulse 1.8s ease-in-out infinite;flex:none}
+.radar-dot.off{background:var(--mu);box-shadow:none;animation:none}
+.radar-l b{font-size:13.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--tx)}
+.radar-l span{display:block;font-size:12px;color:var(--mu)}
+.radar-r{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.radar-clk{
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:15px;font-weight:700;
+  padding:5px 12px;border-radius:10px;
+  background:color-mix(in srgb,var(--bg) 75%,transparent);
+  border:1px solid var(--bd);color:var(--bl);
+  letter-spacing:.08em;
+}
+.radar-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.radar-tag{font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--glass);border:1px solid var(--bd);color:var(--mu)}
+.radar-tag b{color:var(--bl)}
+
+/* Luminous Accent Top-Edge Highlight on KPI Tiles */
+.tile::after{
+  content:"";position:absolute;top:0;left:16px;right:16px;height:1px;
+  background:linear-gradient(90deg,transparent,var(--bl),transparent);opacity:.55;pointer-events:none;
+}
+.dcard::after{
+  content:"";position:absolute;top:0;left:24px;right:24px;height:1px;
+  background:linear-gradient(90deg,transparent,var(--spec),transparent);opacity:.65;pointer-events:none;
+}
+.dcard{position:relative;overflow:hidden}
+/* Make Cyber theme cards smooth rounded-glass like HRITHIK PRO instead of harsh clip-path */
+html[data-theme="cyber"] .tile,
+html[data-theme="cyber"] .fxh,
+html[data-theme="cyber"] #fnoDay,
+html[data-theme="cyber"] #fnoAct,
+html[data-theme="cyber"] .fx-pl{
+  border-radius:var(--radius);
+  clip-path:none;
+}
+
 </style>
 </head>
 <body>
@@ -847,6 +904,11 @@ nav{
   <div class="brand mob"><svg class="logo" viewBox="0 0 64 64" role="img" aria-label="Stranger logo"><defs><linearGradient id="lg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#1d6fe0"/><stop offset="1" stop-color="#3ccf91"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="#0c1a2e" stroke="#1f3b63"/><path d="M12 48 26 34l8 7 18-21" fill="none" stroke="url(#lg)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M42 18h10v10" fill="none" stroke="#3ccf91" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><div><h1>STRANGER</h1><span class="sub">NSE OPTION SCANNER</span></div></div>
   <div class="ticks" id="ticks" aria-label="Market indices"><span class="tk mu">Index data loads with the first scan</span></div>
   <div class="hr"><span class="pill" id="mkt" aria-live="polite">Market status...</span><span class="clk" id="clk"></span>
+    <div class="th-pills" id="thPills" role="group" aria-label="Theme">
+      <button type="button" class="th-p" data-th="cyber"><i style="background:#00E5FF"></i>Cyber Cyan</button>
+      <button type="button" class="th-p" data-th="nebula"><i style="background:#A855F7"></i>Nebula Violet</button>
+      <button type="button" class="th-p" data-th="gold"><i style="background:#F5B731"></i>Royal Gold</button>
+    </div>
     <button class="ib" id="themeBtn" type="button" aria-label="Switch theme" title="Switch theme"><svg viewBox="0 0 24 24"><path d="M12 2 3 7l9 5 9-5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg></button>
     <button class="ib" id="bellBtn" type="button" aria-label="Sound and notification alerts" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/></svg></button>
     <button class="chip sm" id="acctBtn" type="button">Login</button></div>
@@ -856,6 +918,17 @@ nav{
 
 <section id="dash" class="on">
   <div class="dtitle"><div><h2>Dashboard</h2><p class="hint" style="margin:0">Intraday signals lock after 9:30 AM IST and are squared off by 3:15 PM. Results are scored after 3:30 PM.</p></div></div>
+  <div class="radar-bar" id="radarBar">
+    <div class="radar-l">
+      <span class="radar-dot" id="radarDot" aria-hidden="true"></span>
+      <div><b id="radarTitle">AI 5-MIN SIGNAL RADAR &middot; SCANNING</b><span>Top 5 NSE F&amp;O Momentum + VWAP Pullback &middot; Separate NIFTY / SENSEX 1-OTM Engine</span></div>
+    </div>
+    <div class="radar-r">
+      <span class="mu" style="font-size:11.5px;text-transform:uppercase;letter-spacing:.06em">Next 5m Close</span>
+      <span class="radar-clk" id="radarClk">00:00</span>
+      <button class="chip sm on" type="button" data-go="fno">Open Signals &rarr;</button>
+    </div>
+  </div>
   <div class="tiles" id="dTiles"></div>
   <div class="dcard">
     <div class="dh"><b><svg class="hi" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Active Trading Signals</b><button class="lnk" type="button" data-go="fno">View all &rarr;</button></div>
@@ -1011,28 +1084,28 @@ nav{
     <h2>Select Theme</h2>
     <p class="hint">Pick your favourite cockpit style. Your choice is saved automatically on this device.</p>
     <div class="th-grid" id="themeGrid">
-      <button type="button" class="th-opt" data-th="obsidian">
-        <span class="th-sw" style="background:#030407" aria-hidden="true">
-          <i style="background:#161b26"></i><i style="background:#E2E8F0"></i>
-          <i style="background:#00FFA3"></i><i style="background:#FF2E54"></i>
-        </span>
-        <span class="th-info"><b>Obsidian Spatial HUD</b><span>Pitch-black OLED glass, Ice Silver controls, Electric Mint &amp; Laser Coral signals.</span></span>
-        <span class="th-chk">Use</span>
-      </button>
       <button type="button" class="th-opt" data-th="cyber">
-        <span class="th-sw" style="background:#07090E" aria-hidden="true">
-          <i style="background:#122436"></i><i style="background:#00F0FF"></i>
-          <i style="background:#B4FF39"></i><i style="background:#FF3B30"></i>
+        <span class="th-sw" style="background:#050914" aria-hidden="true">
+          <i style="background:#101E3A"></i><i style="background:#00E5FF"></i>
+          <i style="background:#00FFA3"></i><i style="background:#FF3366"></i>
         </span>
-        <span class="th-info"><b>Cyber-Monolith</b><span>Tactical dot-grid radar, chamfered HUD corners, Plasma Cyan &amp; Neon Lime accents.</span></span>
+        <span class="th-info"><b>Cyber Cyan</b><span>Midnight navy glass, Electric Cyan neon accents, Mint &amp; Rose live signals.</span></span>
         <span class="th-chk">Use</span>
       </button>
-      <button type="button" class="th-opt" data-th="titanium">
-        <span class="th-sw" style="background:#0A0A0C" aria-hidden="true">
-          <i style="background:#1c1c22"></i><i style="background:#E5C07B"></i>
+      <button type="button" class="th-opt" data-th="nebula">
+        <span class="th-sw" style="background:#070514" aria-hidden="true">
+          <i style="background:#1C123A"></i><i style="background:#A855F7"></i>
+          <i style="background:#EC4899"></i><i style="background:#00FFA3"></i>
+        </span>
+        <span class="th-info"><b>Nebula Violet</b><span>Deep cosmic indigo glass with Vivid Violet &amp; Magenta institutional glow.</span></span>
+        <span class="th-chk">Use</span>
+      </button>
+      <button type="button" class="th-opt" data-th="gold">
+        <span class="th-sw" style="background:#080705" aria-hidden="true">
+          <i style="background:#201B11"></i><i style="background:#F5B731"></i>
           <i style="background:#10D98D"></i><i style="background:#F43F5E"></i>
         </span>
-        <span class="th-info"><b>Stealth Titanium</b><span>Brushed graphite &amp; Champagne Gold institutional finish for zero eye fatigue.</span></span>
+        <span class="th-info"><b>Royal Gold</b><span>Obsidian black &amp; Royal Gold luxury quant desk finish for zero eye fatigue.</span></span>
         <span class="th-chk">Use</span>
       </button>
     </div>
@@ -2647,19 +2720,20 @@ initCloud();
 
 <script>
 (function(){
-  var THEMES = {obsidian:'#030407', cyber:'#07090E', titanium:'#0A0A0C'};
+  var THEMES = {cyber:'#050914', nebula:'#070514', gold:'#080705'};
   var dlg = document.getElementById('themeDlg');
   var btn = document.getElementById('themeBtn');
   var closeBtn = document.getElementById('themeClose');
   var grid = document.getElementById('themeGrid');
+  var pills = document.getElementById('thPills');
   var meta = document.querySelector('meta[name="theme-color"]');
 
   function getTheme(){
     var t = document.documentElement.getAttribute('data-theme');
-    return THEMES[t] ? t : 'obsidian';
+    return THEMES[t] ? t : 'cyber';
   }
   function applyTheme(t, persist){
-    if (!THEMES[t]) t = 'obsidian';
+    if (!THEMES[t]) t = 'cyber';
     document.documentElement.setAttribute('data-theme', t);
     if (meta) meta.setAttribute('content', THEMES[t]);
     if (persist) { try { localStorage.setItem('stranger-theme', t); } catch (e) {} }
@@ -2672,7 +2746,38 @@ initCloud();
         if (chk) chk.textContent = on ? 'Active' : 'Use';
       });
     }
+    if (pills) {
+      pills.querySelectorAll('.th-p').forEach(function(el){
+        var on = el.dataset.th === t;
+        el.classList.toggle('on', on);
+        el.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
   }
+  if (pills) pills.addEventListener('click', function(e){
+    var p = e.target.closest('.th-p');
+    if (p && p.dataset.th) applyTheme(p.dataset.th, true);
+  });
+
+  // Live 5-min candle close countdown on Dashboard radar bar
+  function tickRadar(){
+    var clk = document.getElementById('radarClk');
+    var dot = document.getElementById('radarDot');
+    var title = document.getElementById('radarTitle');
+    if (!clk) return;
+    var open = typeof marketState === 'function' ? marketState().open : false;
+    if (dot) dot.classList.toggle('off', !open);
+    if (title) title.innerHTML = open ? '5-MIN SIGNAL RADAR &middot; SCANNING LIVE' : '5-MIN SIGNAL RADAR &middot; MARKET CLOSED';
+    var now = new Date();
+    var sec = now.getSeconds(), min = now.getMinutes();
+    var rem = (5 - (min % 5)) * 60 - sec;
+    if (rem === 300) rem = 0;
+    var mm = String(Math.floor(rem / 60)).padStart(2, '0');
+    var ss = String(rem % 60).padStart(2, '0');
+    clk.textContent = '00:' + mm + ':' + ss;
+  }
+  tickRadar();
+  setInterval(tickRadar, 1000);
   function openTheme(){ if (dlg) { applyTheme(getTheme(), false); dlg.hidden = false; } }
   function closeTheme(){ if (dlg) dlg.hidden = true; }
 
