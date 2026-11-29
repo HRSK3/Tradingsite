@@ -1011,7 +1011,7 @@ html[data-theme="cyber"] .fx-pl{
       <li><b>Stop:</b> <b>0.7 ATR</b> beyond entry so normal noise does not shake you out. When VWAP sits 0.4 to 0.9 ATR behind entry, the stop goes just beyond VWAP instead. Signals risking over 3% on the stock are skipped.</li>
       <li><b>Targets and exits:</b> T1 = 1.5R, T2 = 2.5R. Original stop stays intact until T1 is hit; at T1, half is booked and the stop on the rest moves to breakeven. Time stop after 60 minutes if T1 is not reached. Scorecard deducts your slippage/cost setting (default 0.20R) from closed trades.</li>
       <li><b>Index signals (NIFTY / SENSEX only):</b> tracked separately from the Top 5 F&amp;O stocks (max 1 index trade/day to avoid doubling correlated risk). Requires <b>ADX(14) 5m &ge; 20</b>, <b>EMA 10/20 5m</b> trend stack, <b>RSI 5m</b> in momentum zone (55–72 CE / 28–45 PE), <b>F&amp;O breadth</b> (&ge; 60% CE / &le; 40% PE), Bank Nifty not opposing, and India VIX &ge; 11.5. Uses <b>0.4 ATR</b> stop, <b>1.0R / 1.8R</b> targets, <b>30-min</b> time-stop, <b>1 OTM strike</b> (50-pt NIFTY, 100-pt SENSEX), and blocks new afternoon entries after 1:30 PM on expiry day (Tue NIFTY, Thu SENSEX).</li>
-      <li><b>Strike and size:</b> stocks suggest 1 strike ITM (less decay than ATM); NIFTY &amp; SENSEX suggest <b>1 strike OTM</b>. Quantity = (capital x risk %) / (delta x stop distance). Divide by the lot size from your broker to get lots. Always verify the option bid-ask spread in your broker app before entering.</li>
+      <li><b>Strike and size:</b> both F&amp;O stocks and NIFTY / SENSEX suggest <b>1 strike OTM</b>. Quantity = (capital x risk %) / (delta x stop distance). Divide by the lot size from your broker to get lots. Always verify the option bid-ask spread in your broker app before entering.</li>
       <li><b>Grade</b> adds one point each for: strong 5m+15m momentum (&ge; 0.5), high volume (&ge; 1.8x), Daily agreeing, fresh move (&le; 0.75 ATR), and tight at trigger (&le; 0.25%). A = 4+, B = 3, C = fewer.</li>
     </ul>
   </details>
@@ -1573,7 +1573,7 @@ function mergeTrades(a, b) {
 
 // ---------- state ----------
 const st = {sym:'NIFTY', tf:1, screen:'top_gainers', col:'overview', side:'all', grade:'ab', lev:6, live:true,
-  cap:100000, riskPct:1, delta:0.6, cost:1, slipR:0.2, maxDay:5, maxOpen:3, lossStops:2, allowB:false, event:false, secCap:true, mktAlign:false, ban:'', hol:'', snd:false};
+  cap:20000, cap20k:true, riskPct:1, delta:0.6, cost:1, slipR:0.2, maxDay:5, maxOpen:3, lossStops:2, allowB:false, event:false, secCap:true, mktAlign:false, ban:'', hol:'', snd:false};
 const NUMS = {cap:[1000, 1e9], riskPct:[0.1, 10], delta:[0.1, 1], cost:[0, 20], slipR:[0, 1], maxDay:[1, 5], maxOpen:[1, 5], lossStops:[1, 10]};
 const BOOLS = ['allowB', 'event', 'snd', 'secCap', 'mktAlign'], TEXTS = ['ban', 'hol'];
 try {
@@ -1590,6 +1590,8 @@ try {
     for (const k in NUMS) if (Number.isFinite(o[k]) && o[k] >= NUMS[k][0] && o[k] <= NUMS[k][1]) st[k] = o[k];
     for (const k of BOOLS) if (typeof o[k] === 'boolean') st[k] = o[k];
     for (const k of TEXTS) if (typeof o[k] === 'string' && o[k].length <= 1500) st[k] = o[k];
+    if (!o.cap20k && st.cap === 100000) st.cap = 20000;
+    st.cap20k = true;
   }
 } catch (e) {}
 const save = () => { try { localStorage.setItem('nse-scan', JSON.stringify(st)); } catch (e) {} };
@@ -1821,8 +1823,7 @@ function cardHtml(t, ctx) {
     pl = `<div class="fx-pl na"><b>${over ? 'No entry' : 'Waiting'}</b><span>${over ? esc(statusOf(t, o, over)) : (gap > 0 ? gap.toFixed(2) + '% to entry' : 'At entry, needs VWAP side')}</span></div>`;
   }
   const lv = (cls, lab, x) => `<div class="${cls}"><small>${lab}</small><b>${f2(x)}</b></div>`;
-  const idx = t.isIdx || isIdxSym(t.sym);
-  const strike = idx ? `${otm(t.p0, t.up, t.sym)} ${side} <span>(1 OTM, ATM ${atm(t.p0, t.sym)})</span>` : (v2 ? `${itm(t.p0, t.up)} ${side} <span>(1 ITM, ATM ${atm(t.p0)})</span>` : `${atm(t.p0)} ${side} (ATM)`);
+  const strike = v2 ? `${otm(t.p0, t.up, t.sym)} ${side} <span>(1 OTM, ATM ${atm(t.p0, t.sym)})</span>` : `${atm(t.p0, t.sym)} ${side} (ATM)`;
   const timers = !over && v2 ? (!o.trig ? ` | Expires <b>${hhmm(t.t + CFG.expiryMin * 60000)}</b>` : (!o.res && t.trigAt ? ` | Time stop <b>${hhmm(t.trigAt + (t.timeStopMin || CFG.timeStopMin) * 60000)}</b>` : '')) : '';
   const mfe = v2 && o.trig && Number.isFinite(t.mfe) ? ` | Best <b>${sgn(t.mfe)}R</b> Worst <b>${sgn(t.mae || 0)}R</b>` : '';
   const noteCls = a.cls === 'exit' ? 'd' : a.cls === 'hold' || a.cls === 'book' ? '' : 'n';
@@ -1834,7 +1835,7 @@ function cardHtml(t, ctx) {
     + levelBar2(t)
     + `<div class="fx-note ${noteCls}"><i>${noteCls === 'd' ? '!' : '&#10003;'}</i><span>${esc(a.reason)}</span></div>`
     + (live ? `<div class="fx-sub">Confirmations ${a.supportive} of ${a.max} support | Suggested stop ${f2(a.trail)} (${esc(a.trailNote)})</div>` : '')
-    + `<div class="fx-meta">Signal <b>${hhmm(t.t)}</b>${o.trig ? ` | Entry <b>${entryTimeStr(t, o)}</b>` : ''}${over ? ` | Close <b>${closeTimeStr(t, over)}</b>` : ''} | Strike <b>${strike}</b>${v2 ? ` | Qty <b>${qtyOf(t)}</b> (risk ${inr(st.cap * st.riskPct / 100)})` : ''}${timers}${mfe} | ${esc(statusOf(t, o, over))}${o.amb ? ' (stop and T1 both in range, scored as loss)' : ''}${t.sector ? ' | ' + esc(t.sector) : ''}</div>`
+    + `<div class="fx-meta">Signal <b>${hhmm(t.t)}</b>${o.trig ? ` | Entry <b>${entryTimeStr(t, o)}</b>` : ''}${over ? ` | Exit <b>${closeTimeStr(t, over)}</b>` : ''} | Strike <b>${strike}</b>${v2 ? ` | Qty <b>${qtyOf(t)}</b> (risk ${inr(st.cap * st.riskPct / 100)})` : ''}${timers}${mfe} | ${esc(statusOf(t, o, over))}${o.amb ? ' (stop and T1 both in range, scored as loss)' : ''}${t.sector ? ' | ' + esc(t.sector) : ''}</div>`
     + `</button>`;
 }
 
@@ -1894,7 +1895,7 @@ function renderFno(stale) {
     const o = outcome(t);
     if (isOver(t, ctx)) continue;
     const side = t.up ? 'CE' : 'PE';
-    const stPx = (t.isIdx || isIdxSym(t.sym)) ? otm(t.p0, t.up, t.sym) : itm(t.p0, t.up);
+    const stPx = otm(t.p0, t.up, t.sym);
     if (!o.trig) acts.push({p: 2, h: `WATCH <b>${esc(t.sym)} ${stPx} ${side}</b>: enter ${t.up ? 'above' : 'below'} ${f2(t.e)} | ${qtyOf(t)} qty | SL ${f2(t.sl)}`});
     else {
       const a = advice(t, o, ind[t.sym], false);
@@ -2110,7 +2111,7 @@ function renderRunning() {
     return `<button type="button" class="fc" data-id="${esc(t.id)}" aria-label="Open ${esc(t.sym)} details">`
       + `<div class="fh"><b>${esc(t.sym)}</b><span class="gd ${esc(t.grade)}">${esc(t.grade)}</span><em class="${t.up ? 'u2' : 'd2'}">${side}</em><span class="act ${a.cls}">${esc(a.label)}</span>`
       + `<span class="px"><b class="${cls}" style="font-size:18px">${sgn(x.pct)}%</b> <span class="mu">option about ${optPct(x.pct) >= 0 ? '+' : ''}${optPct(x.pct)}%</span></span></div>`
-      + `<div class="mu">Signal ${hhmm(t.t)} | Entry ${entryTimeStr(t, x.o)} | Entry ${f2(t.e)} | Now ${f2(t.last)} | Stop ${f2(t.sl)} | T1 ${f2(t.t1)} | T2 ${f2(t.t2)}</div>`
+      + `<div class="mu">Signal ${hhmm(t.t)} | Entry time ${entryTimeStr(t, x.o)} | Entry ${f2(t.e)} | Now ${f2(t.last)} | Stop ${f2(t.sl)} | T1 ${f2(t.t1)} | T2 ${f2(t.t2)}</div>`
       + levelBar(t)
       + `<div class="mu">${esc(a.reason)}</div>`
       + `<div class="mu">Confirmations ${a.supportive} of ${a.max} support | Suggested stop ${f2(a.trail)} (${esc(a.trailNote)})</div></button>`;
@@ -2146,7 +2147,7 @@ function renderDetail() {
   const hist = hs.trig >= 10 ? `Grade ${esc(t.grade)} signals on this account reached Target 1 in ${Math.round(hs.t1 / hs.trig * 100)}% of ${hs.trig} entered trades.` : `Not enough history yet (needs 10 entered Grade ${esc(t.grade)} trades, has ${hs.trig}).`;
   body.innerHTML = `<button class="btn x" data-a="close" type="button">Close</button>`
     + `<h2>${esc(t.sym)} <em class="${t.up ? 'u2' : 'd2'}" style="font-style:normal;font-size:13px;padding:2px 10px;border-radius:12px">Buy ${side}</em> <span class="gd ${esc(t.grade)}">Grade ${esc(t.grade)}</span></h2>`
-    + `<p class="hint">Signal: <b>${hhmm(t.t)} IST</b> (at ${f2(t.p0)})${o.trig ? ` | Entry: <b>${entryTimeStr(t, o)} IST</b>` : ''}${over ? ` | Close: <b>${closeTimeStr(t, over)} IST</b>` : ''}. Strike: <b>${(t.isIdx || isIdxSym(t.sym)) ? otm(t.p0, t.up, t.sym) + ' ' + side + ' (1 OTM, ATM ' + atm(t.p0, t.sym) + ')' : itm(t.p0, t.up) + ' ' + side + ' (1 ITM, ATM ' + atm(t.p0) + ')'}</b>. ${esc(statusOf(t, o, over))}.</p>`
+    + `<p class="hint">Signal: <b>${hhmm(t.t)} IST</b> (at ${f2(t.p0)})${o.trig ? ` | Entry: <b>${entryTimeStr(t, o)} IST</b>` : ''}${over ? ` | Exit: <b>${closeTimeStr(t, over)} IST</b>` : ''}. Strike: <b>${otm(t.p0, t.up, t.sym)} ${side} (1 OTM, ATM ${atm(t.p0, t.sym)})</b>. ${esc(statusOf(t, o, over))}.</p>`
     + `<div class="box pad"><div class="mu">${over ? 'Close' : 'Running price'}</div><div class="big">${f2(c)} <span class="mu" style="font-size:14px;font-weight:500">${sgn(mv)}% from signal</span></div>`
     + (o.trig ? `<div class="big ${cls}" style="margin-top:8px">${sgn(lp)}% <span style="font-size:14px;font-weight:600">stock P/L from entry</span></div>`
         + `<div class="mu">Option estimate about ${optPct(lp) >= 0 ? '+' : ''}${optPct(lp)}% (stock % x ${st.lev}) | ${sgn(k * (c - t.e))} per share | ${(t.risk > 0 ? k * (c - t.e) / t.risk : 0).toFixed(2)}R</div>`
@@ -2369,7 +2370,7 @@ $('#trExport').onclick = () => {
   const ctx = getCtx(), trades = loadTrades();
   if (!trades.length) { alert('No signal history to export yet.'); return; }
   const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
-  const rows = [['Date','Signal_Time_IST','Entry_Time_IST','Close_Time_IST','Symbol','Setup','Side','Grade','Sector','SignalPrice','Entry','Stop','T1','T2','Last','Triggered','Status','GrossR','NetR','StockPnLPct'].join(',')];
+  const rows = [['Date','Signal_Time_IST','Entry_Time_IST','Exit_Time_IST','Symbol','Setup','Side','Grade','Sector','SignalPrice','Entry','Stop','T1','T2','Last','Triggered','Status','GrossR','NetR','StockPnLPct'].join(',')];
   for (const t of trades) {
     const o = outcome(t), over = isOver(t, ctx), gr = tradeR(t, o), nr = gr === null ? null : (over ? gr - (st.slipR || 0) : gr), pp = pnlPct(t, o);
     rows.push([t.date, hhmm(t.t), entryTimeStr(t, o), closeTimeStr(t, over), t.sym, t.setup || 'BO', t.up ? 'CE' : 'PE', t.grade, t.sector || '', f2(t.p0), f2(t.e), f2(t.sl), f2(t.t1), f2(t.t2), f2(t.last), o.trig ? 'Yes' : 'No', statusOf(t, o, over), gr === null ? '' : gr.toFixed(2), nr === null ? '' : nr.toFixed(2), pp === null ? '' : pp.toFixed(2)].map(q).join(','));
@@ -2630,7 +2631,7 @@ function sigCard(t, ctx) {
     + `<span class="p ${pct === null ? 'mu' : pct >= 0 ? 'u' : 'd'}">${pct === null ? '-' : sgn(pct) + '%'}</span></div>`
     + `<div class="sc-b"><div><small>Entry</small><b>&#8377;${f2(t.e)}</b></div><div class="t"><small>T1</small><b>&#8377;${f2(t.t1)}</b></div>${sp}`
     + `<div><small>${over ? 'Last' : 'CMP'}</small><b>&#8377;${f2(t.last)}</b></div><div class="t"><small>T2</small><b>&#8377;${f2(t.t2)}</b></div>`
-    + `<div class="s"><small>SL</small><b>&#8377;${f2(t.sl)}</b></div><div><small>${over ? 'Close' : o.trig ? 'Entry' : 'Signal'}</small><b>${over ? closeTimeStr(t, over) : o.trig ? entryTimeStr(t, o) : hhmm(t.t)}</b></div></div>`
+    + `<div class="s"><small>SL</small><b>&#8377;${f2(t.sl)}</b></div><div><small>${over ? 'Exit' : o.trig ? 'Entry' : 'Signal'}</small><b>${over ? closeTimeStr(t, over) : o.trig ? entryTimeStr(t, o) : hhmm(t.t)}</b></div></div>`
     + `<div class="mbar" aria-hidden="true">${mk(t.sl, 'SL', '#ff6b6b')}${mk(t.e, 'Entry', '#3d7bd9')}${mk(t.t1, 'T1', '#3ccf91')}${mk(t.t2, 'T2', '#3ccf91')}<b class="now" style="left:${pos(t.last)}%"></b></div>`
     + `<div class="sc-f ${noteCls}"><i>${noteCls === 'd' ? '!' : '&#10003;'}</i><span title="${esc(a.reason)}">${esc(a.reason)}</span><em>${pill}</em></div></button>`;
 }
