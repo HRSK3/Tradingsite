@@ -1107,12 +1107,23 @@ function buildSetups(data, cfg) {
     const up = sc > 0, k = up ? 1 : -1;
     if (Number.isFinite(o) && k * (c - o) <= 0) continue; // price must be on the signalled side of today's open
     if (k * (ch || 0) <= 0) continue;                     // and on the signalled side of yesterday's close
-    const e = up ? h : l;
     const vw = Number.isFinite(vwap) && vwap > 0 ? vwap : null;
     if (vw !== null && k * (c - vw) <= 0) continue;       // price must be on the signalled side of VWAP
+    const boE = up ? h : l;
+    const boAway = Math.abs(boE - c) / c * 100;
+    const cToVw = vw !== null ? k * (c - vw) : null;      // how close current price is to VWAP
+    const peakFromVw = vw !== null ? k * ((up ? h : l) - vw) : 0;
+    // VWAP Pullback + RVOL setup: strong RVOL (>=1.5x), earlier push away from VWAP (>=0.35 ATR), pulled back within 0.30 ATR of VWAP
+    const isVwapPb = boAway > cfg.maxAwayPct && vw !== null && (rv || 0) >= 1.5 && cToVw >= 0 && cToVw <= 0.30 * atr && peakFromVw >= 0.35 * atr;
+    if (boAway > cfg.maxAwayPct && !isVwapPb) continue;   // must be either tight at breakout OR a clean VWAP pullback
+    const e = isVwapPb ? tick(c + k * 0.05 * atr) : boE;
     const dv = vw !== null ? k * (e - vw) : null;         // distance from entry back to VWAP
     let risk = cfg.slAtr * atr;
-    if (dv !== null && dv >= cfg.vwapStopMin * atr && dv <= cfg.vwapStopMax * atr) risk = dv + 0.05 * atr;   // stop just beyond VWAP
+    if (isVwapPb) {
+      risk = Math.max(0.35 * atr, Math.min(cfg.slAtr * atr, dv + 0.15 * atr));   // tight stop just beyond VWAP
+    } else if (dv !== null && dv >= cfg.vwapStopMin * atr && dv <= cfg.vwapStopMax * atr) {
+      risk = dv + 0.05 * atr;                             // stop just beyond VWAP
+    }
     const sl = e - k * risk;
     const t1 = e + k * cfg.rr1 * risk, t2 = e + k * cfg.rr2 * risk;
     const riskPct = risk / e * 100;
@@ -1121,15 +1132,14 @@ function buildSetups(data, cfg) {
     const ext = Math.abs(ch || 0) / atrPct;               // today's move in units of normal daily range
     const vwFar = dv !== null && dv > cfg.vwapMaxAtr * atr;
     const away = Math.abs(e - c) / c * 100;
-    if (away > cfg.maxAwayPct) continue;                  // price must stay tight near the breakout level
     let pts = 0;
     if (Math.abs(sc) >= 0.5) pts++;
     if ((rv || 0) >= 1.8) pts++;
     if (Math.sign(d) === Math.sign(sc) && Math.abs(d) >= 0.1) pts++;
     if (ext <= 0.75) pts++;
-    if (away <= 0.25) pts++;
+    if (isVwapPb ? (cToVw <= 0.20 * atr) : (away <= 0.25)) pts++;
     out.push({
-      sym: String(x.s).split(':')[1], c, h, l, o, ch: ch || 0, d, m, f, rv, up, e, sl, t1, t2, atr, atrPct, ext,
+      sym: String(x.s).split(':')[1], setup: isVwapPb ? 'VWAP' : 'BO', c, h, l, o, ch: ch || 0, d, m, f, rv, up, e, sl, t1, t2, atr, atrPct, ext,
       sector: typeof sector === 'string' ? sector : '', vwap: vw, vwFar, dvAtr: dv !== null ? dv / atr : null,
       extended: ext > cfg.extX || vwFar,
       grade: pts >= 4 ? 'A' : pts === 3 ? 'B' : 'C', pts,
@@ -1137,7 +1147,7 @@ function buildSetups(data, cfg) {
       p1: Math.abs(t1 - e) / e * 100, p2: Math.abs(t2 - e) / e * 100,
       rr1: cfg.rr1, rr2: cfg.rr2,
       away,
-      rank: pts * 2 + Math.abs(sc) * 2 + 0.25 * Math.min(rv || 0, 4) - 0.3 * ext - 0.5 * away
+      rank: pts * 2 + Math.abs(sc) * 2 + 0.25 * Math.min(rv || 0, 4) - 0.3 * ext - 0.5 * away + (isVwapPb ? 0.4 : 0)
     });
   }
   return out.sort((a, b) => b.rank - a.rank);
@@ -1284,7 +1294,7 @@ function sessionDate(now) {
 function makeSignal(r, now) {
   now = now || new Date();
   return {v: 2, id: istDate(now) + '|' + r.sym + '|' + (r.up ? 'CE' : 'PE'), date: istDate(now), t: now.getTime(), ts: now.getTime(),
-    sym: r.sym, isIdx: !!r.isIdx, timeStopMin: r.timeStopMin || CFG.timeStopMin, up: r.up, p0: r.c, hi0: r.h, lo0: r.l, e: r.e, sl: r.sl, t1: r.t1, t2: r.t2,
+    sym: r.sym, setup: r.setup || 'BO', isIdx: !!r.isIdx, timeStopMin: r.timeStopMin || CFG.timeStopMin, up: r.up, p0: r.c, hi0: r.h, lo0: r.l, e: r.e, sl: r.sl, t1: r.t1, t2: r.t2,
     risk: Math.abs(r.e - r.sl), riskPct: r.riskPct, p1: r.p1, p2: r.p2, rr1: r.rr1, rr2: r.rr2,
     grade: r.grade, d: r.d, m: r.m, f: r.f, rv: r.rv || 0, atr: r.atr, vw0: r.vwap, sector: r.sector || '',
     trig: false, res: null, last: r.c, dh: r.h, dl: r.l, fin: false};
@@ -1745,7 +1755,7 @@ function cardHtml(t, ctx) {
   const noteCls = a.cls === 'exit' ? 'd' : a.cls === 'hold' || a.cls === 'book' ? '' : 'n';
   return `<button type="button" class="fc fx ${colour}" data-id="${esc(t.id)}" aria-label="Open ${esc(t.sym)} details">`
     + `<div class="fx-top"><div class="fx-logo" style="--h:${hueOf(t.sym)}" aria-hidden="true">${esc(mono(t.sym))}</div>`
-    + `<div class="fx-main"><div class="fx-title"><b>${esc(t.sym)}</b><span class="fx-gr ${esc(t.grade)}" title="Grade ${esc(t.grade)}">${esc(t.grade)}</span><span class="fx-side ${t.up ? 'ce' : 'pe'}">${side}</span>${badge}<span class="mu">${hhmm(t.t)}</span></div>`
+    + `<div class="fx-main"><div class="fx-title"><b>${esc(t.sym)}</b><span class="fx-gr ${esc(t.grade)}" title="Grade ${esc(t.grade)}">${esc(t.grade)}</span><span class="fx-side ${t.up ? 'ce' : 'pe'}">${side}</span>${t.setup === 'VWAP' ? '<span class="gd B" title="VWAP Pullback + RVOL setup">VWAP PB</span>' : ''}${badge}<span class="mu">${hhmm(t.t)}</span></div>`
     + `<div class="fx-lv">${lv('', 'Entry', t.e)}${lv('', over ? 'Last' : 'Now', t.last)}${lv('s', 'Stop', t.sl)}${lv('t', 'T1', t.t1)}${lv('t', 'T2', t.t2)}</div></div>`
     + pl + `</div>`
     + levelBar2(t)
@@ -2286,10 +2296,10 @@ $('#trExport').onclick = () => {
   const ctx = getCtx(), trades = loadTrades();
   if (!trades.length) { alert('No signal history to export yet.'); return; }
   const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
-  const rows = [['Date','Signal_Time_IST','Entry_Time_IST','Close_Time_IST','Symbol','Side','Grade','Sector','SignalPrice','Entry','Stop','T1','T2','Last','Triggered','Status','GrossR','NetR','StockPnLPct'].join(',')];
+  const rows = [['Date','Signal_Time_IST','Entry_Time_IST','Close_Time_IST','Symbol','Setup','Side','Grade','Sector','SignalPrice','Entry','Stop','T1','T2','Last','Triggered','Status','GrossR','NetR','StockPnLPct'].join(',')];
   for (const t of trades) {
     const o = outcome(t), over = isOver(t, ctx), gr = tradeR(t, o), nr = gr === null ? null : (over ? gr - (st.slipR || 0) : gr), pp = pnlPct(t, o);
-    rows.push([t.date, hhmm(t.t), entryTimeStr(t, o), closeTimeStr(t, over), t.sym, t.up ? 'CE' : 'PE', t.grade, t.sector || '', f2(t.p0), f2(t.e), f2(t.sl), f2(t.t1), f2(t.t2), f2(t.last), o.trig ? 'Yes' : 'No', statusOf(t, o, over), gr === null ? '' : gr.toFixed(2), nr === null ? '' : nr.toFixed(2), pp === null ? '' : pp.toFixed(2)].map(q).join(','));
+    rows.push([t.date, hhmm(t.t), entryTimeStr(t, o), closeTimeStr(t, over), t.sym, t.setup || 'BO', t.up ? 'CE' : 'PE', t.grade, t.sector || '', f2(t.p0), f2(t.e), f2(t.sl), f2(t.t1), f2(t.t2), f2(t.last), o.trig ? 'Yes' : 'No', statusOf(t, o, over), gr === null ? '' : gr.toFixed(2), nr === null ? '' : nr.toFixed(2), pp === null ? '' : pp.toFixed(2)].map(q).join(','));
   }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([rows.join('\n')], {type: 'text/csv;charset=utf-8'}));
@@ -2543,7 +2553,7 @@ function sigCard(t, ctx) {
   const noteCls = a.cls === 'exit' ? 'd' : a.cls === 'hold' || a.cls === 'book' ? '' : 'n';
   const pill = live ? 'Stop ' + f2(a.trail) : over ? esc(statusOf(t, o, over)) : 'Expires ' + hhmm(t.t + CFG.expiryMin * 60000);
   return `<button type="button" class="fc fx sc ${colour}" data-id="${esc(t.id)}" aria-label="Open ${esc(t.sym)} details">`
-    + `<div class="sc-h"><b>${esc(t.sym)}</b><span class="fx-gr ${esc(t.grade)}">${esc(t.grade)}</span><span class="fx-side ${t.up ? 'ce' : 'pe'}">${t.up ? 'CE' : 'PE'}</span>${badge}`
+    + `<div class="sc-h"><b>${esc(t.sym)}</b><span class="fx-gr ${esc(t.grade)}">${esc(t.grade)}</span><span class="fx-side ${t.up ? 'ce' : 'pe'}">${t.up ? 'CE' : 'PE'}</span>${t.setup === 'VWAP' ? '<span class="gd B">VWAP</span>' : ''}${badge}`
     + `<span class="p ${pct === null ? 'mu' : pct >= 0 ? 'u' : 'd'}">${pct === null ? '-' : sgn(pct) + '%'}</span></div>`
     + `<div class="sc-b"><div><small>Entry</small><b>&#8377;${f2(t.e)}</b></div><div class="t"><small>T1</small><b>&#8377;${f2(t.t1)}</b></div>${sp}`
     + `<div><small>${over ? 'Last' : 'CMP'}</small><b>&#8377;${f2(t.last)}</b></div><div class="t"><small>T2</small><b>&#8377;${f2(t.t2)}</b></div>`
