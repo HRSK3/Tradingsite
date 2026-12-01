@@ -6,6 +6,7 @@
 <title>Stranger | NSE Option Scanner</title>
 <meta name="description" content="Stranger: intraday NSE F&O scanner with locked signals after 9:30 AM IST, live trade tracking, hold/book/exit confirmations and an end-of-day scorecard. Educational use only.">
 <meta name="theme-color" content="#0e1621">
+<link rel="manifest" href="manifest.json">
 <meta name="color-scheme" content="dark">
 <meta property="og:title" content="Stranger | NSE Option Scanner">
 <meta property="og:description" content="Locked intraday signals, live P/L and hold/book/exit confirmations.">
@@ -2820,6 +2821,13 @@ initCloud();
   applyTheme(getTheme(), false);
   syncAura();
 })();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js')
+    .then(() => console.log('PWA Service Worker Registered'))
+    .catch((err) => console.error('PWA Setup Error:', err));
+}
 </script>
 </body>
 </html>
