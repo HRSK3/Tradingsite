@@ -62,7 +62,7 @@ nav button.on{color:var(--ac);box-shadow:inset 0 3px 0 var(--ac)}
 .fh{display:flex;align-items:center;gap:8px;margin-bottom:2px;flex-wrap:wrap}.fh .px{margin-left:auto}.fh i{font-style:normal}
 .fh em{font-style:normal;font-weight:700;padding:3px 10px;border-radius:12px}
 .gd{font-size:12px;font-weight:700;padding:2px 8px;border-radius:10px;border:1px solid var(--line);color:var(--mu)}
-.gd.A{color:var(--up);border-color:var(--up)}.gd.B{color:var(--ac);border-color:var(--ac)}
+.gd.A{color:var(--up);border-color:var(--up)}.gd.B{color:var(--ac);border-color:var(--ac)}.gd.liquid{color:var(--up);border-color:var(--up);background:color-mix(in srgb,var(--up) 12%,transparent)}.gd.midcap{color:var(--warn,#f2b441);border-color:var(--warn,#f2b441);background:color-mix(in srgb,var(--warn,#f2b441) 12%,transparent)}
 .act{display:inline-block;font-size:12px;font-weight:800;padding:2px 10px;border-radius:10px;letter-spacing:.3px}
 .act.hold{background:var(--up);color:#04201c}.act.book{background:var(--ac);color:var(--acx)}.act.exit{background:var(--dn);color:#2a0707}.act.wait{border:1px solid var(--line);color:var(--mu)}
 .u{color:var(--up)}.d{color:var(--dn)}.u2{background:var(--up);color:#04201c}.d2{background:var(--dn);color:#2a0707}
@@ -1130,6 +1130,9 @@ const TFS = [['5 min','5m','5'],['15 min','15m','15'],['1 hour','1h','60'],['Dai
 const SIDES = [['All','all'],['\u25B2 CE','ce'],['\u25BC PE','pe']];
 const GRADES = [['A + B','ab'],['All grades','all']];
 // Update this list when NSE changes the F&O stock universe.
+// Top 50 liquid F&O stocks with tight option bid-ask spreads
+const LIQUID_FNO = new Set(['RELIANCE','HDFCBANK','ICICIBANK','SBIN','INFY','TCS','LT','BHARTIARTL','AXISBANK','BAJFINANCE','MARUTI','TATASTEEL','TRENT','M&M','KOTAKBANK','SUNPHARMA','ITC','TMPV','TATAPOWER','HINDALCO','VEDL','COALINDIA','NTPC','ONGC','POWERGRID','BEL','HAL','BHEL','JINDALSTEL','JSWSTEEL','ADANIENT','ADANIPORTS','INDUSINDBK','CHOLAFIN','DLF','EICHERMOT','TITAN','HEROMOTOCO','BAJAJ-AUTO','BAJAJFINSV','APOLLOHOSP','SHRIRAMFIN','TECHM','WIPRO','HCLTECH','BPCL','IOC','CANBK','PNB','FEDERALBNK']);
+
 const FNO = ['360ONE','ABB','ABCAPITAL','ADANIENSOL','ADANIENT','ADANIGREEN','ADANIPORTS','ADANIPOWER','ALKEM','AMBER','AMBUJACEM','ANANDRATHI','ANGELONE','APLAPOLLO','APOLLOHOSP','ASHOKLEY','ASIANPAINT','ASTRAL','ATHERENERG','AUBANK','AUROPHARMA','AXISBANK','BAJAJ-AUTO','BAJAJFINSV','BAJFINANCE','BANDHANBNK','BANKBARODA','BANKINDIA','BDL','BEL','BHARATFORG','BHARTIARTL','BHEL','BIOCON','BLUESTARCO','BOSCHLTD','BPCL','BRITANNIA','BSE','CAMS','CANBK','CDSL','CGPOWER','CHOLAFIN','CIPLA','COALINDIA','COCHINSHIP','COFORGE','COLPAL','CONCOR','CROMPTON','CUMMINSIND','DABUR','DELHIVERY','DIVISLAB','DIXON','DLF','DMART','DRREDDY','EICHERMOT','ENRIN','ETERNAL','FEDERALBNK','FORCEMOT','FORTIS','GAIL','GLENMARK','GMRAIRPORT','GODFRYPHLP','GODREJCP','GODREJPROP','GRASIM','GVT&D','HAL','HAVELLS','HCLTECH','HDFCAMC','HDFCBANK','HDFCLIFE','HEROMOTOCO','HINDALCO','HINDPETRO','HINDUNILVR','HINDZINC','HYUNDAI','ICICIBANK','ICICIGI','ICICIPRULI','IDEA','IDFCFIRSTB','INDHOTEL','INDIANB','INDIGO','INDUSINDBK','INDUSTOWER','INFY','INOXWIND','IOC','IRFC','ITC','JINDALSTEL','JIOFIN','JSWENERGY','JSWSTEEL','JUBLFOOD','KALYANKJIL','KAYNES','KEI','KFINTECH','KOTAKBANK','KPITTECH','LAURUSLABS','LICHSGFIN','LICI','LODHA','LT','LTF','LTM','LUPIN','M&M','MAHABANK','MANAPPURAM','MANKIND','MARICO','MARUTI','MAXHEALTH','MAZDOCK','MCX','MFSL','MOTHERSON','MOTILALOFS','MPHASIS','MUTHOOTFIN','NAM-INDIA','NATIONALUM','NAUKRI','NBCC','NESTLEIND','NHPC','NMDC','NTPC','NYKAA','OBEROIRLTY','OFSS','OIL','ONGC','PAGEIND','PATANJALI','PAYTM','PERSISTENT','PETRONET','PFC','PGEL','PHOENIXLTD','PIDILITIND','PIIND','PNB','PNBHOUSING','POLICYBZR','POLYCAB','POWERGRID','POWERINDIA','PREMIERENE','PRESTIGE','RADICO','RBLBANK','RECLTD','RELIANCE','RVNL','SAGILITY','SAIL','SBICARD','SBILIFE','SBIN','SHREECEM','SHRIRAMFIN','SIEMENS','SOLARINDS','SONACOMS','SRF','SUNPHARMA','SUPREMEIND','SUZLON','SWIGGY','TATACONSUM','TATAELXSI','TATAPOWER','TATASTEEL','TCS','TECHM','TIINDIA','TITAN','TMPV','TORNTPHARM','TRENT','TVSMOTOR','UJJIVANSFB','ULTRACEMCO','UNIONBANK','UNITDSPR','UNOMINDA','UPL','VBL','VEDL','VMM','VOLTAS','WAAREEENER','WIPRO','YESBANK','ZYDUSLIFE','COROMANDEL','CUB','DATAPATTNS','KARURVYSYA','NAVINFLUOR','SYRMA'];
 
 /*PURE*/
@@ -1170,6 +1173,17 @@ function buildSetups(data, cfg) {
   const out = [];
   for (const x of data) {
     if (!x || !x.d || PROXY.includes(x.s) || IDX_TICKERS.includes(x.s)) continue;
+    const sym = String(x.s).split(':')[1];
+    const isLiquid = LIQUID_FNO.has(sym);
+
+    // Tiered liquidity parameters:
+    // Liquid stocks (Nifty 50 / top F&O leaders): smaller natural % ATR, tight option spreads.
+    // Midcaps / volatile F&O: large natural % ATR, wider option spreads.
+    const curExtX = isLiquid ? 2.2 : 1.4;              // Liquid leaders can run up to 2.2x ATR; midcaps capped at 1.4x ATR
+    const curVwapMaxAtr = isLiquid ? 1.0 : 0.7;         // Liquid stocks can stretch up to 1.0 ATR from VWAP; midcaps max 0.7
+    const curAwayPct = isLiquid ? 1.2 : 0.8;            // Liquid stocks get 1.2% breakout room; midcaps 0.8%
+    const curMinRv = isLiquid ? 1.05 : 1.25;            // Liquid leaders trigger with normal volume; midcaps need 1.25x RVOL
+
     const [c, ch, h, l, rd, r15, r5, atr, rv, o, sector, vwap] = x.d;
     if (![c, h, l, atr].every(Number.isFinite) || atr <= 0 || c <= 0) continue;
     const d = rd || 0, m = r15 || 0, f = r5 || 0;
@@ -1177,7 +1191,7 @@ function buildSetups(data, cfg) {
     if (Math.abs(sc) < cfg.minScore) continue;
     if (Math.sign(f) !== Math.sign(m) || Math.abs(f) < 0.2 || Math.abs(m) < 0.2) continue; // 5m and 15m must both strongly agree
     if (Math.sign(d) === -Math.sign(sc) && Math.abs(d) >= 0.1) continue;                    // Daily must not oppose
-    if ((rv || 0) < cfg.minRelVol) continue;                                                // mandatory institutional volume expansion
+    if ((rv || 0) < curMinRv) continue;                                                     // mandatory institutional volume expansion
     const up = sc > 0, k = up ? 1 : -1;
     if (Number.isFinite(o) && k * (c - o) <= 0) continue; // price must be on the signalled side of today's open
     if (k * (ch || 0) <= 0) continue;                     // and on the signalled side of yesterday's close
@@ -1187,9 +1201,11 @@ function buildSetups(data, cfg) {
     const boAway = Math.abs(boE - c) / c * 100;
     const cToVw = vw !== null ? k * (c - vw) : null;      // how close current price is to VWAP
     const peakFromVw = vw !== null ? k * ((up ? h : l) - vw) : 0;
-    // VWAP Pullback + RVOL setup: strong RVOL (>=1.5x), earlier push away from VWAP (>=0.35 ATR), pulled back within 0.30 ATR of VWAP
-    const isVwapPb = boAway > cfg.maxAwayPct && vw !== null && (rv || 0) >= 1.5 && cToVw >= 0 && cToVw <= 0.30 * atr && peakFromVw >= 0.35 * atr;
-    if (boAway > cfg.maxAwayPct && !isVwapPb) continue;   // must be either tight at breakout OR a clean VWAP pullback
+
+    // VWAP Pullback + RVOL setup:
+    const isVwapPb = boAway > curAwayPct && vw !== null && (rv || 0) >= (isLiquid ? 1.15 : 1.35) && cToVw >= 0 && cToVw <= (isLiquid ? 0.45 : 0.35) * atr && peakFromVw >= 0.30 * atr;
+    if (boAway > curAwayPct && !isVwapPb) continue;   // must be either tight at breakout OR a clean VWAP pullback
+
     const e = isVwapPb ? tick(c + k * 0.05 * atr) : boE;
     const dv = vw !== null ? k * (e - vw) : null;         // distance from entry back to VWAP
     let risk = cfg.slAtr * atr;
@@ -1204,32 +1220,29 @@ function buildSetups(data, cfg) {
     if (riskPct > cfg.maxRiskPct) continue;
     const atrPct = atr / c * 100;
     const ext = Math.abs(ch || 0) / atrPct;               // today's move in units of normal daily range
-    const vwFar = dv !== null && dv > cfg.vwapMaxAtr * atr;
+    const vwFar = dv !== null && dv > curVwapMaxAtr * atr;
     const away = Math.abs(e - c) / c * 100;
     let pts = 0;
     if (Math.abs(sc) >= 0.5) pts++;
-    if ((rv || 0) >= 1.8) pts++;
+    if ((rv || 0) >= (isLiquid ? 1.5 : 1.8)) pts++;
     if (Math.sign(d) === Math.sign(sc) && Math.abs(d) >= 0.1) pts++;
-    if (ext <= 0.75) pts++;
-    if (isVwapPb ? (cToVw <= 0.20 * atr) : (away <= 0.25)) pts++;
+    if (ext <= (isLiquid ? 1.0 : 0.75)) pts++;
+    if (isVwapPb ? (cToVw <= 0.20 * atr) : (away <= (isLiquid ? 0.35 : 0.25))) pts++;
     out.push({
-      sym: String(x.s).split(':')[1], setup: isVwapPb ? 'VWAP' : 'BO', c, h, l, o, ch: ch || 0, d, m, f, rv, up, e, sl, t1, t2, atr, atrPct, ext,
+      sym, isLiquid, setup: isVwapPb ? 'VWAP' : 'BO', c, h, l, o, ch: ch || 0, d, m, f, rv, up, e, sl, t1, t2, atr, atrPct, ext,
       sector: typeof sector === 'string' ? sector : '', vwap: vw, vwFar, dvAtr: dv !== null ? dv / atr : null,
-      extended: ext > cfg.extX || vwFar,
+      extended: ext > curExtX || vwFar,
       grade: pts >= 4 ? 'A' : pts === 3 ? 'B' : 'C', pts,
       riskPct,
       p1: Math.abs(t1 - e) / e * 100, p2: Math.abs(t2 - e) / e * 100,
       rr1: cfg.rr1, rr2: cfg.rr2,
       away,
-      rank: pts * 2 + Math.abs(sc) * 2 + 0.25 * Math.min(rv || 0, 4) - 0.3 * ext - 0.5 * away + (isVwapPb ? 0.4 : 0)
+      rank: pts * 2 + Math.abs(sc) * 2 + 0.25 * Math.min(rv || 0, 4) - 0.3 * ext - 0.5 * away + (isVwapPb ? 0.4 : 0) + (isLiquid ? 0.6 : 0)
     });
   }
   return out.sort((a, b) => b.rank - a.rank);
 }
 
-// Separate index-specific builder for NIFTY and SENSEX (does NOT affect Top 5 F&O stocks).
-// Rules: 0.4 ATR SL, 1.0R/1.8R targets, 30m time-stop, ADX>=20, EMA10/EMA20 stack, RSI sweet spot,
-// F&O breadth (>=60% CE / <=40% PE), Bank Nifty agreement, VIX >= 11.5, and expiry-day 1:30 PM cutoff.
 function buildIndexSetups(data, mkt, idxInd, now, cfg) {
   cfg = cfg || CFG;
   const ic = IDX_CFG, out = [];
@@ -1339,8 +1352,8 @@ function filterSetups(setups, mkt, opt) {
     if (opt.ban && opt.ban.has(r.sym)) why = 'on your ban / skip list';
     else if (r.grade === 'B' && (!opt.allowB || opt.aOnly)) why = 'Grade B (' + (opt.aOnly ? opt.aWhy : 'B is switched off') + ')';
     else if (mkt && mkt.bias === -k && opt.mktAlign) why = (r.up ? 'CE' : 'PE') + ' against the market (' + (mkt.bias > 0 ? 'bullish' : 'bearish') + ')';
-    else if (mkt && mkt.bias === -k && (r.grade !== 'A' || (r.rv || 0) < 1.8)) why = 'counter-trend ' + (r.up ? 'CE' : 'PE') + ' needs Grade A & 1.8x+ vol';
-    else if (Number.isFinite(ref) && k * (r.ch - ref) <= 0) why = (r.up ? 'weaker' : 'stronger') + ' than NIFTY today';
+    else if (mkt && mkt.bias === -k && r.grade === 'C') why = 'counter-trend ' + (r.up ? 'CE' : 'PE') + ' needs Grade A or B';
+    else if (Number.isFinite(ref) && opt.mktAlign && k * (r.ch - ref) <= 0) why = (r.up ? 'weaker' : 'stronger') + ' than NIFTY today';
     else if (mkt && r.sector && Number.isFinite(mkt.sec[r.sector]) && k * (r.ch - mkt.sec[r.sector]) <= 0) why = (r.up ? 'weaker' : 'stronger') + ' than its sector (' + r.sector + ')';
     else if (opt.secCap && opt.activeSectors && r.sector && opt.activeSectors.has(r.sector)) why = 'sector cap: already active in ' + r.sector;
     if (why) blocked.push({r, why}); else ok.push(r);
@@ -1368,7 +1381,7 @@ function sessionDate(now) {
 function makeSignal(r, now) {
   now = now || new Date();
   return {v: 2, id: istDate(now) + '|' + r.sym + '|' + (r.up ? 'CE' : 'PE'), date: istDate(now), t: now.getTime(), ts: now.getTime(),
-    sym: r.sym, setup: r.setup || 'BO', isIdx: !!r.isIdx, timeStopMin: r.timeStopMin || CFG.timeStopMin, up: r.up, p0: r.c, hi0: r.h, lo0: r.l, e: r.e, sl: r.sl, t1: r.t1, t2: r.t2,
+    sym: r.sym, isLiquid: !!r.isLiquid, setup: r.setup || 'BO', isIdx: !!r.isIdx, timeStopMin: r.timeStopMin || CFG.timeStopMin, up: r.up, p0: r.c, hi0: r.h, lo0: r.l, e: r.e, sl: r.sl, t1: r.t1, t2: r.t2,
     risk: Math.abs(r.e - r.sl), riskPct: r.riskPct, p1: r.p1, p2: r.p2, rr1: r.rr1, rr2: r.rr2,
     grade: r.grade, d: r.d, m: r.m, f: r.f, rv: r.rv || 0, atr: r.atr, vw0: r.vwap, sector: r.sector || '',
     trig: false, res: null, last: r.c, dh: r.h, dl: r.l, fin: false};
@@ -1574,7 +1587,7 @@ function mergeTrades(a, b) {
 
 // ---------- state ----------
 const st = {sym:'NIFTY', tf:1, screen:'top_gainers', col:'overview', side:'all', grade:'ab', lev:6, live:true,
-  cap:20000, cap20k:true, riskPct:1, delta:0.6, cost:1, slipR:0.2, maxDay:5, maxOpen:3, lossStops:2, allowB:false, event:false, secCap:true, mktAlign:false, ban:'', hol:'', snd:false};
+  cap:20000, cap20k:true, riskPct:1, delta:0.6, cost:1, slipR:0.2, maxDay:5, maxOpen:3, lossStops:2, allowB:true, event:false, secCap:true, mktAlign:false, ban:'', hol:'', snd:false};
 const NUMS = {cap:[1000, 1e9], riskPct:[0.1, 10], delta:[0.1, 1], cost:[0, 20], slipR:[0, 1], maxDay:[1, 5], maxOpen:[1, 5], lossStops:[1, 10]};
 const BOOLS = ['allowB', 'event', 'snd', 'secCap', 'mktAlign'], TEXTS = ['ban', 'hol'];
 try {
@@ -1830,7 +1843,7 @@ function cardHtml(t, ctx) {
   const noteCls = a.cls === 'exit' ? 'd' : a.cls === 'hold' || a.cls === 'book' ? '' : 'n';
   return `<button type="button" class="fc fx ${colour}" data-id="${esc(t.id)}" aria-label="Open ${esc(t.sym)} details">`
     + `<div class="fx-top"><div class="fx-logo" style="--h:${hueOf(t.sym)}" aria-hidden="true">${esc(mono(t.sym))}</div>`
-    + `<div class="fx-main"><div class="fx-title"><b>${esc(t.sym)}</b><span class="fx-gr ${esc(t.grade)}" title="Grade ${esc(t.grade)}">${esc(t.grade)}</span><span class="fx-side ${t.up ? 'ce' : 'pe'}">${side}</span>${t.setup === 'VWAP' ? '<span class="gd B" title="VWAP Pullback + RVOL setup">VWAP PB</span>' : ''}${badge}<span class="mu">${hhmm(t.t)}</span></div>`
+    + `<div class="fx-main"><div class="fx-title"><b>${esc(t.sym)}</b><span class="fx-gr ${esc(t.grade)}" title="Grade ${esc(t.grade)}">${esc(t.grade)}</span><span class="fx-side ${t.up ? 'ce' : 'pe'}">${side}</span>${t.setup === 'VWAP' ? '<span class="gd B" title="VWAP Pullback + RVOL setup">VWAP PB</span>' : ''}<span class="gd ${t.isLiquid ? 'liquid' : 'midcap'}" title="${t.isLiquid ? 'High Liquidity Stock: Tight option bid-ask spread, safer 1 OTM options' : 'Midcap Stock: Check option bid-ask spread in broker app before buying'}">${t.isLiquid ? 'LIQUID' : 'MIDCAP'}</span>${badge}<span class="mu">${hhmm(t.t)}</span></div>`
     + `<div class="fx-lv">${lv('', 'Entry', t.e)}${lv('', over ? 'Last' : 'Now', t.last)}${lv('s', 'Stop', t.sl)}${lv('t', 'T1', t.t1)}${lv('t', 'T2', t.t2)}</div></div>`
     + pl + `</div>`
     + levelBar2(t)
@@ -2371,10 +2384,10 @@ $('#trExport').onclick = () => {
   const ctx = getCtx(), trades = loadTrades();
   if (!trades.length) { alert('No signal history to export yet.'); return; }
   const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
-  const rows = [['Date','Signal_Time_IST','Entry_Time_IST','Exit_Time_IST','Symbol','Setup','Side','Grade','Sector','SignalPrice','Entry','Stop','T1','T2','Last','Triggered','Status','GrossR','NetR','StockPnLPct'].join(',')];
+  const rows = [['Date','Signal_Time_IST','Entry_Time_IST','Exit_Time_IST','Symbol','Liquidity','Setup','Side','Grade','Sector','SignalPrice','Entry','Stop','T1','T2','Last','Triggered','Status','GrossR','NetR','StockPnLPct'].join(',')];
   for (const t of trades) {
     const o = outcome(t), over = isOver(t, ctx), gr = tradeR(t, o), nr = gr === null ? null : (over ? gr - (st.slipR || 0) : gr), pp = pnlPct(t, o);
-    rows.push([t.date, hhmm(t.t), entryTimeStr(t, o), closeTimeStr(t, over), t.sym, t.setup || 'BO', t.up ? 'CE' : 'PE', t.grade, t.sector || '', f2(t.p0), f2(t.e), f2(t.sl), f2(t.t1), f2(t.t2), f2(t.last), o.trig ? 'Yes' : 'No', statusOf(t, o, over), gr === null ? '' : gr.toFixed(2), nr === null ? '' : nr.toFixed(2), pp === null ? '' : pp.toFixed(2)].map(q).join(','));
+    rows.push([t.date, hhmm(t.t), entryTimeStr(t, o), closeTimeStr(t, over), t.sym, t.isLiquid ? 'LIQUID' : 'MIDCAP', t.setup || 'BO', t.up ? 'CE' : 'PE', t.grade, t.sector || '', f2(t.p0), f2(t.e), f2(t.sl), f2(t.t1), f2(t.t2), f2(t.last), o.trig ? 'Yes' : 'No', statusOf(t, o, over), gr === null ? '' : gr.toFixed(2), nr === null ? '' : nr.toFixed(2), pp === null ? '' : pp.toFixed(2)].map(q).join(','));
   }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([rows.join('\n')], {type: 'text/csv;charset=utf-8'}));
@@ -2628,7 +2641,7 @@ function sigCard(t, ctx) {
   const noteCls = a.cls === 'exit' ? 'd' : a.cls === 'hold' || a.cls === 'book' ? '' : 'n';
   const pill = live ? 'Stop ' + f2(a.trail) : over ? esc(statusOf(t, o, over)) : 'Expires ' + hhmm(t.t + CFG.expiryMin * 60000);
   return `<button type="button" class="fc fx sc ${colour}" data-id="${esc(t.id)}" aria-label="Open ${esc(t.sym)} details">`
-    + `<div class="sc-h"><b>${esc(t.sym)}</b><span class="fx-gr ${esc(t.grade)}">${esc(t.grade)}</span><span class="fx-side ${t.up ? 'ce' : 'pe'}">${t.up ? 'CE' : 'PE'}</span>${t.setup === 'VWAP' ? '<span class="gd B">VWAP</span>' : ''}${badge}`
+    + `<div class="sc-h"><b>${esc(t.sym)}</b><span class="fx-gr ${esc(t.grade)}">${esc(t.grade)}</span><span class="fx-side ${t.up ? 'ce' : 'pe'}">${t.up ? 'CE' : 'PE'}</span>${t.setup === 'VWAP' ? '<span class="gd B">VWAP</span>' : ''}<span class="gd ${t.isLiquid ? 'liquid' : 'midcap'}">${t.isLiquid ? 'LIQUID' : 'MID'}</span>${badge}`
     + `<span class="p ${pct === null ? 'mu' : pct >= 0 ? 'u' : 'd'}">${pct === null ? '-' : sgn(pct) + '%'}</span></div>`
     + `<div class="sc-b"><div><small>Entry</small><b>&#8377;${f2(t.e)}</b></div><div class="t"><small>T1</small><b>&#8377;${f2(t.t1)}</b></div>${sp}`
     + `<div><small>${over ? 'Last' : 'CMP'}</small><b>&#8377;${f2(t.last)}</b></div><div class="t"><small>T2</small><b>&#8377;${f2(t.t2)}</b></div>`
