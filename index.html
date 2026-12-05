@@ -898,6 +898,30 @@ html[data-theme="cyber"] .fx-pl{
   clip-path:none;
 }
 
+
+/* Pre-Market Order Flow Radar */
+.pre-box{margin-bottom:12px}
+.pre-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+@media(max-width:680px){.pre-grid{grid-template-columns:1fr}}
+.pre-card{border-radius:12px;padding:12px;border:1px solid var(--bd);background:var(--glass)}
+.pre-card.buy{border-color:color-mix(in srgb,var(--up) 36%,var(--bd));background:radial-gradient(120% 120% at 0% 0%,color-mix(in srgb,var(--up) 10%,transparent),transparent 60%),var(--glass)}
+.pre-card.sell{border-color:color-mix(in srgb,var(--dn) 36%,var(--bd));background:radial-gradient(120% 120% at 0% 0%,color-mix(in srgb,var(--dn) 10%,transparent),transparent 60%),var(--glass)}
+.pre-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.pre-head b{font-size:13.5px;letter-spacing:.04em;text-transform:uppercase}
+.pre-head.buy b{color:var(--up)}
+.pre-head.sell b{color:var(--dn)}
+.pre-row{display:flex;flex-direction:column;gap:4px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.06);cursor:pointer;transition:background .15s ease}
+.pre-row:hover{background:rgba(255,255,255,.02)}
+.pre-row:last-child{border-bottom:0}
+.pre-row-top{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13.5px}
+.pre-row-top .sym{display:flex;align-items:center;gap:6px;font-weight:700}
+.pre-row-top .px-chg{font-family:"JetBrains Mono",monospace;font-weight:700}
+.pre-bar-wrap{position:relative;height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;margin:3px 0 2px}
+.pre-bar-fill{height:100%;border-radius:3px;transition:width .4s ease}
+.pre-bar-fill.buy{background:linear-gradient(90deg,#1b7f58,var(--up))}
+.pre-bar-fill.sell{background:linear-gradient(90deg,#9c2438,var(--dn))}
+.pre-row-sub{display:flex;justify-content:space-between;font-size:11px;color:var(--mu);font-family:"JetBrains Mono",monospace}
+
 </style>
 </head>
 <body>
@@ -930,6 +954,39 @@ html[data-theme="cyber"] .fx-pl{
       <button class="chip sm on" type="button" data-go="fno">Open Signals &rarr;</button>
     </div>
   </div>
+  <!-- Pre-Market Order Flow Radar (9:00 - 9:08 AM IST Auction) -->
+  <div class="box pad pre-box" id="preMarketBox">
+    <div class="dh" style="margin-bottom:6px">
+      <b><svg class="hi" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg> Pre-Market Order Flow Radar (9:00 &ndash; 9:08 AM Auction)</b>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="mu" id="preTime" style="font-size:12px">Auction runs 9:00&ndash;9:08 AM IST</span>
+        <button class="chip sm" id="preRefreshBtn" type="button" style="padding:3px 10px;font-size:11.5px">Refresh Auction</button>
+      </div>
+    </div>
+    <div class="pre-grid">
+      <!-- Top Buyers Card -->
+      <div class="pre-card buy">
+        <div class="pre-head buy">
+          <b>&#9650; Top 3 Buyers (Demand Imbalance)</b>
+          <span class="pill live" style="font-size:10.5px;padding:1px 8px;font-weight:700">BUY DOMINANCE</span>
+        </div>
+        <div id="preBuyersList">
+          <p class="hint" style="margin:4px 0">Waiting for 9:00 AM auction data...</p>
+        </div>
+      </div>
+      <!-- Top Sellers Card -->
+      <div class="pre-card sell">
+        <div class="pre-head sell">
+          <b>&#9660; Top 3 Sellers (Supply Imbalance)</b>
+          <span class="pill" style="color:var(--dn);border-color:var(--dn);font-size:10.5px;padding:1px 8px;font-weight:700">SELL DOMINANCE</span>
+        </div>
+        <div id="preSellersList">
+          <p class="hint" style="margin:4px 0">Waiting for 9:00 AM auction data...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="tiles" id="dTiles"></div>
   <div class="dcard">
     <div class="dh"><b><svg class="hi" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Active Trading Signals</b><button class="lnk" type="button" data-go="fno">View all &rarr;</button></div>
@@ -2721,7 +2778,7 @@ function renderDash() {
   }
 }
 $('#dSigs').addEventListener('click', cardClick);
-function drawDash() { maybeRefreshFno(); renderDash(); }
+function drawDash() { maybeRefreshFno(); renderDash(); if (preMarketData) renderPreMarketUI(preMarketData, true, false); else loadPreMarket(false); }
 let rsT = 0;
 window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { if (cur === 'dash') renderDash(); }, 250); });
 
@@ -2730,6 +2787,109 @@ const DRAW = {dash: drawDash, scan: drawScan, fno: drawFno, live: drawLive, trac
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => show(b.dataset.t));
 const h = location.hash.slice(1);
 show(DRAW[h] ? h : 'dash');
+
+// ---------- Pre-Market Order Flow Radar (9:00 - 9:08 AM Auction) ----------
+let preMarketData = null, preInFlight = false;
+try {
+  const cached = localStorage.getItem('stranger-preopen-data');
+  if (cached) preMarketData = JSON.parse(cached);
+} catch (e) {}
+
+function renderPreMarketUI(data, isCached, isScanFallback) {
+  const bList = $('#preBuyersList'), sList = $('#preSellersList'), tEl = $('#preTime');
+  if (!bList || !sList) return;
+  if (!data || (!data.buyers?.length && !data.sellers?.length)) {
+    bList.innerHTML = '<p class="hint" style="margin:4px 0">No auction bids logged yet. Live data loads 9:00&ndash;9:08 AM IST.</p>';
+    sList.innerHTML = '<p class="hint" style="margin:4px 0">No auction asks logged yet. Live data loads 9:00&ndash;9:08 AM IST.</p>';
+    return;
+  }
+  const rowHtml = (item, isBuy) => {
+    const isLiq = typeof LIQUID_FNO !== 'undefined' && LIQUID_FNO.has(item.sym);
+    const badge = `<span class="gd ${isLiq ? 'liquid' : 'midcap'}" style="font-size:10px;padding:1px 6px">${isLiq ? 'LIQUID' : 'MID'}</span>`;
+    const chgClass = item.pChg >= 0 ? 'u' : 'd';
+    const chgSign = item.pChg >= 0 ? '+' : '';
+    const domPct = isBuy ? item.buyPct : (100 - item.buyPct);
+    const fillCls = isBuy ? 'buy' : 'sell';
+    const qtyTxt = item.buyQty > 0 || item.sellQty > 0
+      ? (isBuy ? `Bids ${(item.buyQty/1000).toFixed(0)}k | Asks ${(item.sellQty/1000).toFixed(0)}k` : `Asks ${(item.sellQty/1000).toFixed(0)}k | Bids ${(item.buyQty/1000).toFixed(0)}k`)
+      : (item.extra || 'Opening imbalance');
+    return `<div class="pre-row" data-s="${esc(item.sym)}" title="Click to analyze ${esc(item.sym)}">`
+      + `<div class="pre-row-top"><div class="sym"><b>${esc(item.sym)}</b>${badge}</div>`
+      + `<div class="px-chg">&#8377;${f2(item.price)} <span class="${chgClass}">(${chgSign}${item.pChg.toFixed(2)}%)</span></div></div>`
+      + `<div class="pre-bar-wrap"><div class="pre-bar-fill ${fillCls}" style="width:${Math.max(10, Math.min(100, domPct))}%"></div></div>`
+      + `<div class="pre-row-sub"><span style="color:${isBuy ? 'var(--up)' : 'var(--dn)'};font-weight:700">${domPct}% ${isBuy ? 'Buyer Dominance' : 'Seller Dominance'}</span><span>${qtyTxt}</span></div>`
+      + `</div>`;
+  };
+  bList.innerHTML = (data.buyers || []).slice(0, 3).map(b => rowHtml(b, true)).join('') || '<p class="hint" style="margin:4px 0">No strong buyer dominance.</p>';
+  sList.innerHTML = (data.sellers || []).slice(0, 3).map(s => rowHtml(s, false)).join('') || '<p class="hint" style="margin:4px 0">No strong seller dominance.</p>';
+  if (tEl) {
+    const timeStr = data.updatedAt ? (data.updatedAt.includes(':') ? data.updatedAt : hhmm(data.updatedAt)) : hhmm(Date.now());
+    tEl.textContent = (isScanFallback ? 'Opening Gap Flow' : 'Auction Discovered') + ' (' + timeStr + ' IST)' + (isCached ? ' [saved session]' : '');
+  }
+}
+
+async function loadPreMarket(force) {
+  if (preInFlight) return;
+  const c = fyCfg();
+  const workerUrl = c.url || 'https://stranger-fyers.hrithikrainask0048.workers.dev';
+  preInFlight = true;
+  const btn = $('#preRefreshBtn');
+  if (btn) btn.disabled = true;
+  try {
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 7000);
+    const res = await fetch(workerUrl + '/preopen', {signal: ctl.signal}).catch(() => null);
+    clearTimeout(to);
+    if (res && res.ok) {
+      const j = await res.json().catch(() => null);
+      if (j && j.ok && (j.buyers?.length || j.sellers?.length)) {
+        j.updatedAt = istTime(new Date());
+        preMarketData = j;
+        try { localStorage.setItem('stranger-preopen-data', JSON.stringify(j)); } catch (e) {}
+        renderPreMarketUI(j, false, false);
+        return;
+      }
+    }
+    // If worker not available or pre-open not active, fall back to cached data or live scan gap movers
+    if (preMarketData) {
+      renderPreMarketUI(preMarketData, true, false);
+    } else if (lastData && lastData.setups && lastData.setups.length) {
+      // Intelligent scanner fallback: derive top opening gaps from current scan data
+      const valid = lastData.setups.filter(r => Number.isFinite(r.c) && Number.isFinite(r.ch));
+      const buyers = [...valid].sort((a,b) => b.ch - a.ch).slice(0, 3).map(r => ({
+        sym: r.sym, price: r.c, pChg: r.ch, buyPct: Math.min(95, Math.round(55 + Math.abs(r.ch) * 8)), buyQty: 0, sellQty: 0, extra: `RVOL ${r.rv ? r.rv.toFixed(1) : '1.0'}x`
+      }));
+      const sellers = [...valid].sort((a,b) => a.ch - b.ch).slice(0, 3).map(r => ({
+        sym: r.sym, price: r.c, pChg: r.ch, buyPct: Math.max(5, Math.round(45 - Math.abs(r.ch) * 8)), buyQty: 0, sellQty: 0, extra: `RVOL ${r.rv ? r.rv.toFixed(1) : '1.0'}x`
+      }));
+      renderPreMarketUI({buyers, sellers, updatedAt: istTime(new Date())}, false, true);
+    }
+  } catch (err) {
+    if (preMarketData) renderPreMarketUI(preMarketData, true, false);
+  } finally {
+    preInFlight = false;
+    if (btn) btn.disabled = false;
+  }
+}
+
+document.addEventListener('click', e => {
+  const btn = e.target.closest('#preRefreshBtn');
+  if (btn) { loadPreMarket(true); return; }
+  const row = e.target.closest('.pre-row');
+  if (row && row.dataset.s) {
+    st.sym = row.dataset.s; save(); drawn.analyze = 0; show('analyze');
+  }
+});
+
+// Periodic pre-market auction poll between 9:00 AM and 9:15 AM IST (every 20s)
+setInterval(() => {
+  const d = new Date(), p = new Intl.DateTimeFormat('en-US', {timeZone:'Asia/Kolkata', hour:'numeric', minute:'numeric', hourCycle:'h23'}).formatToParts(d);
+  const g = t => (p.find(x => x.type === t) || {}).value;
+  const mins = (+g('hour')) * 60 + (+g('minute'));
+  if (mins >= 540 && mins <= 555 && !document.hidden && cur === 'dash') {
+    loadPreMarket(false);
+  }
+}, 20000);
+
 initCloud();
 </script>
 
